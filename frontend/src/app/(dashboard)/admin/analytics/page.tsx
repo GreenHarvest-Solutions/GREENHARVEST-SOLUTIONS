@@ -59,7 +59,7 @@ export default function AdminAnalyticsPage() {
   const totalVolume = regionalData.reduce((acc, curr) => acc + curr.volume_kg, 0);
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       {/* Top Header */}
       <header className="px-8 py-5 border-b border-gray-100 bg-white flex items-center justify-between shrink-0">
         <div>
@@ -136,7 +136,7 @@ export default function AdminAnalyticsPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FCF9F8] border-b border-gray-100 text-gray-700 font-bold uppercase tracking-wider text-xs">
+              <thead className="bg-white border-b border-gray-100 text-gray-700 font-bold uppercase tracking-wider text-xs">
                 <tr>
                   <th className="py-3 px-4">Agricultural Region</th>
                   <th className="py-3 px-4">Primary Produce Category</th>

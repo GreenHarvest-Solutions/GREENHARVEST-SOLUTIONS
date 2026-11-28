@@ -181,7 +181,7 @@ export default function AdminAuditLogPage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       <AdminPageHeader
         title="System Audit Log"
         description="Immutable chronological record of all administrative mutations, approvals, and security interventions"
@@ -226,7 +226,7 @@ export default function AdminAuditLogPage() {
                 setEntityFilter(e.target.value);
                 setPage(1);
               }}
-              className="bg-[#FCF9F8] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 font-semibold focus:outline-none focus:border-[#1f5400]"
+              className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 font-semibold focus:outline-none focus:border-[#1f5400]"
               aria-label="Filter by target entity"
             >
               <option value="all">All Entity Types</option>
@@ -246,7 +246,7 @@ export default function AdminAuditLogPage() {
                 setActionFilter(e.target.value);
                 setPage(1);
               }}
-              className="bg-[#FCF9F8] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 font-semibold focus:outline-none focus:border-[#1f5400]"
+              className="bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 font-semibold focus:outline-none focus:border-[#1f5400]"
               aria-label="Filter by action category"
             >
               <option value="all">All Actions</option>
@@ -314,7 +314,7 @@ export default function AdminAuditLogPage() {
           }
         >
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4 bg-[#FCF9F8] p-4 rounded-xl border border-gray-200">
+            <div className="grid grid-cols-2 gap-4 bg-white p-4 rounded-xl border border-gray-200">
               <div>
                 <span className="text-gray-500 block text-[11px] font-semibold">Actor</span>
                 <span className="font-bold text-gray-900">{selectedLog.actor_name || 'System'}</span>

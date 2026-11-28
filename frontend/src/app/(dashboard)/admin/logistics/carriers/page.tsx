@@ -321,7 +321,7 @@ export default function AdminCarriersPage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       <AdminPageHeader
         title="Freight Carriers & Cold-Chain Fleet Registry"
         badge={`${totalCount} Certified Carriers`}

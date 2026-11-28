@@ -184,7 +184,7 @@ export default function AdminSystemHealthPage() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-[#FCF9F8]">
+      <div className="flex-1 flex items-center justify-center bg-white">
         <div className="p-8 text-center text-xs font-semibold text-gray-500 flex items-center gap-2">
           <i className="fa-solid fa-spinner animate-spin text-[#007a6c] text-sm" />
           <span>Collecting infrastructure telemetry & database ping...</span>
@@ -196,7 +196,7 @@ export default function AdminSystemHealthPage() {
   const { database, system_memory, queues, telemetry, recent_jobs, recent_events } = health || {};
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       {/* Header */}
       <AdminPageHeader
         title="System Health & Infrastructure Telemetry"
@@ -389,7 +389,7 @@ export default function AdminSystemHealthPage() {
 
         {/* Background Worker Jobs */}
         <div className="bg-white border border-gray-300 rounded-none overflow-hidden">
-          <div className="px-5 py-3 border-b border-gray-300 bg-[#FCF9F8] flex items-center justify-between">
+          <div className="px-5 py-3 border-b border-gray-300 bg-white flex items-center justify-between">
             <span className="text-xs font-bold text-[#007a6c] uppercase tracking-wider">
               Background Automation & Daemon Job Runs
             </span>
@@ -407,7 +407,7 @@ export default function AdminSystemHealthPage() {
 
         {/* Infrastructure Events Log */}
         <div className="bg-white border border-gray-300 rounded-none overflow-hidden">
-          <div className="px-5 py-3 border-b border-gray-300 bg-[#FCF9F8] flex items-center justify-between">
+          <div className="px-5 py-3 border-b border-gray-300 bg-white flex items-center justify-between">
             <span className="text-xs font-bold text-[#007a6c] uppercase tracking-wider">
               Infrastructure Events & Diagnostics Stream
             </span>

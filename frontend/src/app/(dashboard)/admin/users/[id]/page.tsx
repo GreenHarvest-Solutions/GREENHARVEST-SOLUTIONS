@@ -123,7 +123,7 @@ export default function AdminUser360Page({ params }: Props) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FCF9F8] p-8 flex items-center justify-center">
+      <div className="min-h-screen bg-white p-8 flex items-center justify-center">
         <div className="text-sm font-semibold text-gray-500 animate-pulse">
           Loading User 360 profile #{userId}...
         </div>
@@ -133,7 +133,7 @@ export default function AdminUser360Page({ params }: Props) {
 
   if (!data || !data.user) {
     return (
-      <div className="min-h-screen bg-[#FCF9F8] p-8 space-y-4">
+      <div className="min-h-screen bg-white p-8 space-y-4">
         <Link
           href="/admin/users"
           className="text-xs font-semibold text-[#007a6c] hover:underline flex items-center gap-1"
@@ -153,7 +153,7 @@ export default function AdminUser360Page({ params }: Props) {
   const { user, roleProfile, kyc, products, orders, disputes, auditLogs = [] } = data;
 
   return (
-    <div className="min-h-screen bg-[#FCF9F8] p-6 space-y-6">
+    <div className="min-h-screen bg-white p-6 space-y-6">
       {/* Navigation & Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">

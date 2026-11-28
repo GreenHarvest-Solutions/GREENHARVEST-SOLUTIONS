@@ -258,7 +258,7 @@ export default function AdminDisputesPage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       <AdminPageHeader
         title="Disputes & Claims Arbitration Queue"
         badge={`${totalCount} Total Claims`}

@@ -195,7 +195,7 @@ export default function AdminKycDossierPage({ params }: Props) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FCF9F8] p-8 flex items-center justify-center">
+      <div className="min-h-screen bg-white p-8 flex items-center justify-center">
         <div className="text-sm font-semibold text-gray-500 animate-pulse">
           Loading producer dossier #{farmerId}...
         </div>
@@ -205,7 +205,7 @@ export default function AdminKycDossierPage({ params }: Props) {
 
   if (!dossier || !dossier.farmer) {
     return (
-      <div className="min-h-screen bg-[#FCF9F8] p-8 space-y-4">
+      <div className="min-h-screen bg-white p-8 space-y-4">
         <Link
           href="/admin/kyc"
           className="text-xs font-semibold text-[#007a6c] hover:underline flex items-center gap-1"
@@ -225,7 +225,7 @@ export default function AdminKycDossierPage({ params }: Props) {
   const { farmer, documents = [], fieldVisits = [], riskFlags = [] } = dossier;
 
   return (
-    <div className="min-h-screen bg-[#FCF9F8] p-6 space-y-6">
+    <div className="min-h-screen bg-white p-6 space-y-6">
       {/* Header & Back Link */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">

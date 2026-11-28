@@ -230,7 +230,7 @@ export default function AdminReturnsPage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       <AdminPageHeader
         title="Reverse Logistics & Return Shipments Tracking"
         badge={`${totalCount} Return Shipments`}

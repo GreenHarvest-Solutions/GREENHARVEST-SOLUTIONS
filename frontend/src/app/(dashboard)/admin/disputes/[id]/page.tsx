@@ -142,7 +142,7 @@ export default function AdminDisputeArbitratorDossierPage() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-[#FCF9F8] min-h-[400px]">
+      <div className="flex-1 flex items-center justify-center bg-white min-h-[400px]">
         <div className="text-center">
           <div className="inline-block animate-spin w-8 h-8 border-2 border-[#1f5400] border-t-transparent rounded-full" />
           <p className="text-xs text-gray-500 font-mono mt-3">Loading arbitration claim #{disputeId}...</p>
@@ -153,7 +153,7 @@ export default function AdminDisputeArbitratorDossierPage() {
 
   if (!dispute) {
     return (
-      <div className="flex-1 p-8 bg-[#FCF9F8]">
+      <div className="flex-1 p-8 bg-white">
         <div className="bg-white border border-gray-300 p-8 text-center max-w-lg mx-auto">
           <AlertTriangle className="w-10 h-10 text-amber-600 mx-auto mb-3" />
           <h2 className="text-sm font-bold text-gray-900">Claim Not Found</h2>
@@ -174,7 +174,7 @@ export default function AdminDisputeArbitratorDossierPage() {
     : [];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       {/* Dossier Header */}
       <header className="px-8 py-4 bg-white border-b border-gray-300 flex flex-wrap items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3">

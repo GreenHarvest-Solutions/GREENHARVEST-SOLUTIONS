@@ -190,7 +190,7 @@ export default function AdminTeamPage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       <AdminPageHeader
         title="Admin Team & Roles"
         description="Role-based access control (RBAC), security clearances, and administrator privileges"
@@ -251,7 +251,7 @@ export default function AdminTeamPage() {
         >
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#FCF9F8] border-b border-gray-300 text-gray-700 font-bold uppercase tracking-wider text-xs">
+              <thead className="bg-white border-b border-gray-300 text-gray-700 font-bold uppercase tracking-wider text-xs">
                 <tr>
                   <th className="py-3 px-4 w-44">Role Name</th>
                   <th className="py-3 px-4">Description</th>
@@ -325,7 +325,7 @@ export default function AdminTeamPage() {
               <select
                 value={newRoleId}
                 onChange={(e) => setNewRoleId(parseInt(e.target.value, 10))}
-                className="w-full bg-[#FCF9F8] border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1f5400] focus:ring-1 focus:ring-[#1f5400]/20"
+                className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1f5400] focus:ring-1 focus:ring-[#1f5400]/20"
               >
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>

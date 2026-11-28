@@ -204,7 +204,7 @@ export default function AdminCampaignsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FCF9F8] p-6 space-y-6">
+    <div className="min-h-screen bg-white p-6 space-y-6">
       <AdminPageHeader
         title="Promotional Campaigns & Subsidy Governance"
         subtitle="Review farmer marketing campaigns, discount vouchers, subsidies, and set platform budget caps."

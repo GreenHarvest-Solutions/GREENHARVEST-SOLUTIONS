@@ -353,7 +353,7 @@ export default function AdminOrdersPage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       <AdminPageHeader
         title="Commerce & Orders Operations"
         badge={`${totalCount} Total Consignments`}

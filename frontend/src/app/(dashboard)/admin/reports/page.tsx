@@ -220,7 +220,7 @@ export default function AdminReportsPage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       {/* Header */}
       <AdminPageHeader
         title="Platform Reports & Data Export Center"
@@ -295,7 +295,7 @@ export default function AdminReportsPage() {
 
         {/* Recent Report Jobs */}
         <div className="bg-white border border-gray-300 rounded-none overflow-hidden">
-          <div className="px-5 py-3 border-b border-gray-300 bg-[#FCF9F8] flex items-center justify-between">
+          <div className="px-5 py-3 border-b border-gray-300 bg-white flex items-center justify-between">
             <span className="text-xs font-bold text-[#007a6c] uppercase tracking-wider">
               Generated Export Jobs History
             </span>
@@ -315,7 +315,7 @@ export default function AdminReportsPage() {
           />
 
           {totalPages > 1 && (
-            <div className="p-4 border-t border-gray-300 bg-[#FCF9F8]">
+            <div className="p-4 border-t border-gray-300 bg-white">
               <AdminPagination
                 currentPage={page}
                 totalPages={totalPages}

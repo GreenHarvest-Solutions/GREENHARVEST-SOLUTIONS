@@ -125,7 +125,7 @@ export default function AdminTicketDetailPage({ params }: PageProps) {
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-[#FCF9F8]">
+      <div className="flex-1 flex items-center justify-center bg-white">
         <div className="p-8 text-center text-xs font-semibold text-gray-500 flex items-center gap-2">
           <i className="fa-solid fa-spinner animate-spin text-[#007a6c] text-sm" />
           <span>Loading support ticket thread...</span>
@@ -136,7 +136,7 @@ export default function AdminTicketDetailPage({ params }: PageProps) {
 
   if (!dossier || !dossier.ticket) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#FCF9F8] p-8">
+      <div className="flex-1 flex flex-col items-center justify-center bg-white p-8">
         <AlertTriangle className="w-10 h-10 text-amber-600 mb-3" />
         <h2 className="text-lg font-bold text-gray-900">Ticket Not Found</h2>
         <p className="text-xs text-gray-600 mt-1 mb-4">
@@ -157,7 +157,7 @@ export default function AdminTicketDetailPage({ params }: PageProps) {
   const isClosed = ticket.status === 'closed' || ticket.status === 'resolved';
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       {/* Top Header */}
       <AdminPageHeader
         title={`${ticket.ticket_number}: ${ticket.subject}`}
@@ -214,7 +214,7 @@ export default function AdminTicketDetailPage({ params }: PageProps) {
           <div className="lg:col-span-2 space-y-6">
             {/* Thread Container */}
             <div className="bg-white border border-gray-300 rounded-none">
-              <div className="px-5 py-3 border-b border-gray-300 bg-[#FCF9F8] flex items-center justify-between">
+              <div className="px-5 py-3 border-b border-gray-300 bg-white flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-[#007a6c] uppercase tracking-wider">
                     Inquiry History & Correspondence Thread
@@ -249,7 +249,7 @@ export default function AdminTicketDetailPage({ params }: PageProps) {
                         isOpNote
                           ? 'bg-amber-50/60 border-amber-300'
                           : isStaff
-                          ? 'bg-[#FCF9F8] border-gray-300'
+                          ? 'bg-white border-gray-300'
                           : 'bg-white border-emerald-300'
                       }`}
                     >
@@ -294,7 +294,7 @@ export default function AdminTicketDetailPage({ params }: PageProps) {
               </div>
 
               {/* Reply / Note Composer */}
-              <div className="p-5 border-t border-gray-300 bg-[#FCF9F8]">
+              <div className="p-5 border-t border-gray-300 bg-white">
                 <form onSubmit={handleSendMessage} className="space-y-3">
                   {/* Mode switcher tabs */}
                   <div className="flex items-center gap-2 border-b border-gray-200 pb-2">

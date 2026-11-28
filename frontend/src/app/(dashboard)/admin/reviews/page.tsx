@@ -221,7 +221,7 @@ export default function AdminReviewsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FCF9F8] p-6 space-y-6">
+    <div className="min-h-screen bg-white p-6 space-y-6">
       <AdminPageHeader
         title="Customer Reviews & Reputation Moderation"
         subtitle="Protect producer integrity by screening misleading reviews, harassment, and spam."

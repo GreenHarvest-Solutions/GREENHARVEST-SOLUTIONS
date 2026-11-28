@@ -269,7 +269,7 @@ export default function AdminLogisticsHubsPage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       <AdminPageHeader
         title="Regional Cold Storage Hubs & Depots"
         badge={`${hubs.length} Active Nodes`}

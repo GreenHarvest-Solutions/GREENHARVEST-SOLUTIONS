@@ -367,7 +367,7 @@ export default function AdminLogisticsIncidentsPage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       {/* Top Header */}
       <AdminPageHeader
         title="Cold-Chain Incident Queue"
@@ -522,7 +522,7 @@ export default function AdminLogisticsIncidentsPage() {
 
         {/* Incidents Table */}
         <div className="bg-white border border-gray-300 rounded-none overflow-hidden">
-          <div className="px-5 py-3 border-b border-gray-300 bg-[#FCF9F8] flex items-center justify-between">
+          <div className="px-5 py-3 border-b border-gray-300 bg-white flex items-center justify-between">
             <span className="text-xs font-bold text-[#007a6c] uppercase tracking-wider">
               Cold-Chain Incident Registry & Telemetry Breaches
             </span>
@@ -547,7 +547,7 @@ export default function AdminLogisticsIncidentsPage() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="p-4 border-t border-gray-300 bg-[#FCF9F8]">
+            <div className="p-4 border-t border-gray-300 bg-white">
               <AdminPagination
                 currentPage={page}
                 totalPages={totalPages}

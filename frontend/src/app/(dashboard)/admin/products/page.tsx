@@ -315,7 +315,7 @@ export default function AdminProductsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FCF9F8] p-6 space-y-6">
+    <div className="min-h-screen bg-white p-6 space-y-6">
       <AdminPageHeader
         title="Marketplace Catalog & Quality Governance"
         subtitle="Enforce agricultural grading, anti-gouging pricing benchmarks, cold-chain compliance, and listing approval."

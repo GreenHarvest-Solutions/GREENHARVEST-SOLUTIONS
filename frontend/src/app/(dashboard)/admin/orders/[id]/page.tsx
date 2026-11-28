@@ -147,7 +147,7 @@ export default function AdminOrderDossierPage() {
 
   if (loading) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-[#FCF9F8] min-h-[400px]">
+      <div className="flex-1 flex items-center justify-center bg-white min-h-[400px]">
         <div className="text-center">
           <div className="inline-block animate-spin w-8 h-8 border-2 border-[#1f5400] border-t-transparent rounded-full" />
           <p className="text-xs text-gray-500 font-mono mt-3">Loading order operations dossier #{orderId}...</p>
@@ -158,7 +158,7 @@ export default function AdminOrderDossierPage() {
 
   if (!order) {
     return (
-      <div className="flex-1 p-8 bg-[#FCF9F8]">
+      <div className="flex-1 p-8 bg-white">
         <div className="bg-white border border-gray-300 p-8 text-center max-w-lg mx-auto">
           <AlertTriangle className="w-10 h-10 text-amber-600 mx-auto mb-3" />
           <h2 className="text-sm font-bold text-gray-900">Order Not Found</h2>
@@ -179,7 +179,7 @@ export default function AdminOrderDossierPage() {
   const netOrderAmount = Math.max(0, orderTotal - refundAmount);
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       <header className="px-8 py-4 bg-white border-b border-gray-300 flex flex-wrap items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3">
           <Link
@@ -389,7 +389,7 @@ export default function AdminOrderDossierPage() {
                 ))}
               </div>
 
-              <div className="bg-[#FCF9F8] p-4 border-t border-gray-200 space-y-1.5 font-mono text-xs">
+              <div className="bg-white p-4 border-t border-gray-200 space-y-1.5 font-mono text-xs">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal Contract:</span>
                   <span>ETB {orderTotal.toFixed(2)}</span>

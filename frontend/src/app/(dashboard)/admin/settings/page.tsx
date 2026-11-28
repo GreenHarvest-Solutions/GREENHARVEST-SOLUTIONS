@@ -108,7 +108,7 @@ export default function AdminSettingsPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       <AdminPageHeader
         title="Platform Global Settings"
         description="Configure marketplace economics, escrow release policies, cold-chain bounds, and platform controls"
@@ -163,7 +163,7 @@ export default function AdminSettingsPage() {
                     max="30"
                     value={commissionRate}
                     onChange={(e) => setCommissionRate(parseFloat(e.target.value) || 0)}
-                    className="w-full bg-[#FCF9F8] border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1f5400] focus:ring-1 focus:ring-[#1f5400]/20 tabular-nums"
+                    className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1f5400] focus:ring-1 focus:ring-[#1f5400]/20 tabular-nums"
                   />
                   <p className="text-xs text-gray-600 mt-1 [text-wrap:pretty]">
                     Automatically deducted on completed orders during transaction clearing.
@@ -180,7 +180,7 @@ export default function AdminSettingsPage() {
                     max="336"
                     value={escrowHoldHours}
                     onChange={(e) => setEscrowHoldHours(parseInt(e.target.value, 10) || 48)}
-                    className="w-full bg-[#FCF9F8] border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1f5400] focus:ring-1 focus:ring-[#1f5400]/20 tabular-nums"
+                    className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1f5400] focus:ring-1 focus:ring-[#1f5400]/20 tabular-nums"
                   />
                   <p className="text-xs text-gray-600 mt-1 [text-wrap:pretty]">
                     Commercial buyer inspection period before automated funds release to the farmer.
@@ -204,7 +204,7 @@ export default function AdminSettingsPage() {
                     step="0.5"
                     value={tempMin}
                     onChange={(e) => setTempMin(parseFloat(e.target.value) || 0)}
-                    className="w-full bg-[#FCF9F8] border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1f5400] focus:ring-1 focus:ring-[#1f5400]/20 tabular-nums"
+                    className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1f5400] focus:ring-1 focus:ring-[#1f5400]/20 tabular-nums"
                   />
                   <p className="text-xs text-gray-600 mt-1 [text-wrap:pretty]">
                     Readings below this value trigger chilling risk alerts on driver terminals.
@@ -220,7 +220,7 @@ export default function AdminSettingsPage() {
                     step="0.5"
                     value={tempMax}
                     onChange={(e) => setTempMax(parseFloat(e.target.value) || 0)}
-                    className="w-full bg-[#FCF9F8] border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1f5400] focus:ring-1 focus:ring-[#1f5400]/20 tabular-nums"
+                    className="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs font-bold text-gray-900 focus:outline-none focus:border-[#1f5400] focus:ring-1 focus:ring-[#1f5400]/20 tabular-nums"
                   />
                   <p className="text-xs text-gray-600 mt-1 [text-wrap:pretty]">
                     Readings above this threshold automatically log a cold-chain telemetry breach.
@@ -235,7 +235,7 @@ export default function AdminSettingsPage() {
               subtitle="Platform governance access flags and operational mode"
             >
               <div className="space-y-4">
-                <div className="flex items-center justify-between p-3.5 bg-[#FCF9F8] rounded-xl border border-gray-200">
+                <div className="flex items-center justify-between p-3.5 bg-white rounded-xl border border-gray-200">
                   <div>
                     <p className="text-xs font-bold text-gray-900">Auto-Accreditation for Smallholders</p>
                     <p className="text-xs text-gray-600 mt-0.5">
@@ -250,7 +250,7 @@ export default function AdminSettingsPage() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-3.5 bg-[#FCF9F8] rounded-xl border border-gray-200">
+                <div className="flex items-center justify-between p-3.5 bg-white rounded-xl border border-gray-200">
                   <div>
                     <p className="text-xs font-bold text-gray-900">Platform Maintenance Mode</p>
                     <p className="text-xs text-gray-600 mt-0.5">
@@ -294,7 +294,7 @@ export default function AdminSettingsPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#FCF9F8] border-b border-gray-300 text-gray-700 font-bold uppercase tracking-wider text-xs">
+                <thead className="bg-white border-b border-gray-300 text-gray-700 font-bold uppercase tracking-wider text-xs">
                   <tr>
                     <th className="py-3 px-4">Setting Key</th>
                     <th className="py-3 px-4">New Value</th>

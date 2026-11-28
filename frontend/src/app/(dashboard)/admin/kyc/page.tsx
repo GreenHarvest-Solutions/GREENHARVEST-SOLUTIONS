@@ -253,7 +253,7 @@ export default function AdminKycQueuePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FCF9F8] p-6 space-y-6">
+    <div className="min-h-screen bg-white p-6 space-y-6">
       <AdminPageHeader
         title="Producer KYC & Accreditation Queue"
         subtitle="Review farmer legal documentation, land ownership certificates, and field agent farm audits."

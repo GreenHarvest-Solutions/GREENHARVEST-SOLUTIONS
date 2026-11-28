@@ -262,7 +262,7 @@ export default function AdminPaymentsPage() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#FCF9F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
       <AdminPageHeader
         title="Payments & Merchant Settlement Ledger"
         badge={`${totalCount} Recorded Payments`}
