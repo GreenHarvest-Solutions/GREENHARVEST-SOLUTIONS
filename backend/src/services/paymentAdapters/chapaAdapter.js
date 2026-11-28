@@ -26,38 +26,54 @@ class ChapaAdapter extends BasePaymentAdapter {
       },
     };
 
-    // If a live/sandbox key is provided, attempt live API call
+    // If a live/sandbox key is provided, attempt live API call (with 1 retry on transient network timeout)
     const useMock = process.env.MOCK_PAYMENTS === "true" || !this.secretKey || this.secretKey.includes("test_secret");
     if (!useMock) {
-      const response = await fetch("https://api.chapa.co/v1/transaction/initialize", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.secretKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
+      let lastNetworkErr = null;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const response = await fetch("https://api.chapa.co/v1/transaction/initialize", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${this.secretKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(15000),
+          });
 
-      const data = await response.json();
-      if (response.ok && data.status === "success" && data.data?.checkout_url) {
-        return {
-          checkout_url: data.data.checkout_url,
-          transaction_id: txRef,
-          provider: "chapa",
-          payload,
-        };
+          const data = await response.json();
+          if (response.ok && data.status === "success" && data.data?.checkout_url) {
+            return {
+              checkout_url: data.data.checkout_url,
+              transaction_id: txRef,
+              provider: "chapa",
+              payload,
+            };
+          }
+
+          logger.error("Chapa transaction initialize failed", {
+            httpStatus: response.status,
+            chapaMessage: data?.message,
+            txRef,
+          });
+          const err = new Error(
+            `Chapa gateway error: ${typeof data?.message === "string" ? data.message : JSON.stringify(data?.message || "Initialization rejected")}`
+          );
+          err.statusCode = 502;
+          throw err;
+        } catch (err) {
+          if (err.statusCode) throw err;
+          lastNetworkErr = err;
+          logger.warn(`Chapa initialize network attempt ${attempt} failed`, { err: err.message, txRef });
+        }
       }
 
-      logger.error("Chapa transaction initialize failed", {
-        httpStatus: response.status,
-        chapaMessage: data?.message,
-        txRef,
-      });
-      const err = new Error(
-        `Chapa gateway error: ${typeof data?.message === "string" ? data.message : JSON.stringify(data?.message || "Initialization rejected")}`
+      const netErr = new Error(
+        `Unable to reach Chapa payment gateway (${lastNetworkErr?.message || "network timeout"}). Please try again.`
       );
-      err.statusCode = 502;
-      throw err;
+      netErr.statusCode = 502;
+      throw netErr;
     }
 
     // Default mock / test checkout URL
@@ -84,20 +100,24 @@ class ChapaAdapter extends BasePaymentAdapter {
   }
 
   async verifyTransaction({ reference }) {
-    if (this.secretKey && !this.secretKey.includes("test_secret") && !process.env.MOCK_PAYMENTS) {
-      try {
-        const response = await fetch(`https://api.chapa.co/v1/transaction/verify/${reference}`, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${this.secretKey}`,
-          },
-        });
-        if (response.ok) {
-          const data = await response.json();
-          return data.status === "success" && data.data?.status === "success";
+    if (this.secretKey && !this.secretKey.includes("test_secret") && process.env.MOCK_PAYMENTS !== "true") {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const response = await fetch(`https://api.chapa.co/v1/transaction/verify/${reference}`, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${this.secretKey}`,
+            },
+            signal: AbortSignal.timeout(15000),
+          });
+          if (response.ok) {
+            const data = await response.json();
+            return data.status === "success" && data.data?.status === "success";
+          }
+          return false;
+        } catch (err) {
+          logger.warn(`Chapa transaction verification attempt ${attempt} failed`, { err: err.message });
         }
-      } catch (err) {
-        logger.warn("Chapa transaction verification API call failed", { err: err.message });
       }
     }
 
