@@ -27,29 +27,37 @@ class ChapaAdapter extends BasePaymentAdapter {
     };
 
     // If a live/sandbox key is provided, attempt live API call
-    if (this.secretKey && !this.secretKey.includes("test_secret") && !process.env.MOCK_PAYMENTS) {
-      try {
-        const response = await fetch("https://api.chapa.co/v1/transaction/initialize", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${this.secretKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-        });
+    const useMock = process.env.MOCK_PAYMENTS === "true" || !this.secretKey || this.secretKey.includes("test_secret");
+    if (!useMock) {
+      const response = await fetch("https://api.chapa.co/v1/transaction/initialize", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${this.secretKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
 
-        const data = await response.json();
-        if (data.status === "success" && data.data?.checkout_url) {
-          return {
-            checkout_url: data.data.checkout_url,
-            transaction_id: txRef,
-            provider: "chapa",
-            payload,
-          };
-        }
-      } catch (err) {
-        logger.warn("Chapa live initialization failed, falling back to simulated checkout", { err: err.message });
+      const data = await response.json();
+      if (response.ok && data.status === "success" && data.data?.checkout_url) {
+        return {
+          checkout_url: data.data.checkout_url,
+          transaction_id: txRef,
+          provider: "chapa",
+          payload,
+        };
       }
+
+      logger.error("Chapa transaction initialize failed", {
+        httpStatus: response.status,
+        chapaMessage: data?.message,
+        txRef,
+      });
+      const err = new Error(
+        `Chapa gateway error: ${typeof data?.message === "string" ? data.message : JSON.stringify(data?.message || "Initialization rejected")}`
+      );
+      err.statusCode = 502;
+      throw err;
     }
 
     // Default mock / test checkout URL
