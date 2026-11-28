@@ -369,26 +369,6 @@ export default function BuyerDashboard() {
               <span className="material-symbols-outlined text-[20px]">search</span>
             </button>
 
-            <Link
-              href="/buyer/orders"
-              className="hidden lg:inline-flex items-center gap-1.5 h-9 px-3 border border-gray-300 bg-white hover:bg-gray-50 text-xs font-bold text-gray-700 transition-colors"
-            >
-              <span className="material-symbols-outlined text-[16px] text-[#1f5400]">
-                local_shipping
-              </span>
-              <span>Orders</span>
-            </Link>
-
-            <Link
-              href="/buyer/addresses"
-              className="hidden xl:inline-flex items-center gap-1.5 h-9 px-3 border border-gray-300 bg-white hover:bg-gray-50 text-xs font-bold text-gray-700 transition-colors"
-            >
-              <span className="material-symbols-outlined text-[16px] text-[#1f5400]">
-                location_on
-              </span>
-              <span>Addresses</span>
-            </Link>
-
             {/* Cart Button */}
             <button
               type="button"
