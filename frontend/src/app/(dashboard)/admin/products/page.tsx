@@ -24,6 +24,7 @@ import {
   AdminPagination,
   AdminTabs,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminProductsPage() {
@@ -278,39 +279,37 @@ export default function AdminProductsPage() {
       header: 'Actions',
       align: 'right' as const,
       render: (row: any) => (
-        <div className="flex items-center justify-end gap-1.5">
-          <Link
-            href={`/admin/products/${row.id}`}
-            className="px-2.5 py-1 text-xs font-semibold text-[#007a6c] bg-white border border-[#007a6c] hover:bg-teal-50 flex items-center gap-1"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            Dossier
-          </Link>
-          {row.moderation_status !== 'approved' && (
-            <button
-              onClick={() => {
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Dossier',
+              icon: <Eye className="w-3.5 h-3.5" />,
+              href: `/admin/products/${row.id}`,
+              variant: 'primary',
+            },
+            {
+              label: 'Approve Listing',
+              icon: <CheckCircle className="w-3.5 h-3.5" />,
+              variant: 'success',
+              hidden: row.moderation_status === 'approved',
+              onClick: () => {
                 setGrade(row.grade || 'Grade A');
                 setColdChainRequired(Boolean(row.cold_chain_required));
                 setModalState({ isOpen: true, product: row, action: 'approve' });
-              }}
-              className="p-1 text-emerald-700 hover:bg-emerald-50 border border-emerald-300"
-              title="Approve Listing"
-            >
-              <CheckCircle className="w-4 h-4" />
-            </button>
-          )}
-          {row.moderation_status !== 'rejected' && (
-            <button
-              onClick={() => {
+              },
+            },
+            {
+              label: 'Reject Listing',
+              icon: <XCircle className="w-3.5 h-3.5" />,
+              variant: 'danger',
+              hidden: row.moderation_status === 'rejected',
+              dividerBefore: true,
+              onClick: () => {
                 setModalState({ isOpen: true, product: row, action: 'reject' });
-              }}
-              className="p-1 text-rose-700 hover:bg-rose-50 border border-rose-300"
-              title="Reject Listing"
-            >
-              <XCircle className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+              },
+            },
+          ]}
+        />
       ),
     },
   ];

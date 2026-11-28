@@ -22,6 +22,7 @@ import {
   AdminStatusPill,
   AdminModal,
   AdminEmptyState,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminCategoriesPage() {
@@ -218,22 +219,23 @@ export default function AdminCategoriesPage() {
       header: 'Actions',
       align: 'right' as const,
       render: (row: any) => (
-        <div className="flex items-center justify-end gap-1.5">
-          <button
-            onClick={() => handleOpenEdit(row)}
-            className="p-1 text-gray-600 hover:text-[#007a6c] border border-gray-300 hover:bg-gray-50 transition-colors"
-            title="Edit category"
-          >
-            <Edit2 className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => handleDeleteCategory(row)}
-            className="p-1 text-gray-400 hover:text-rose-600 border border-gray-300 hover:bg-rose-50 transition-colors"
-            title="Delete category"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Edit Category',
+              icon: <Edit2 className="w-3.5 h-3.5" />,
+              variant: 'primary',
+              onClick: () => handleOpenEdit(row),
+            },
+            {
+              label: 'Delete Category',
+              icon: <Trash2 className="w-3.5 h-3.5" />,
+              variant: 'danger',
+              dividerBefore: true,
+              onClick: () => handleDeleteCategory(row),
+            },
+          ]}
+        />
       ),
     },
   ];

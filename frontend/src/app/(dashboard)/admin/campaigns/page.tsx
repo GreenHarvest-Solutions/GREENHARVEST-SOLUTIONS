@@ -22,6 +22,7 @@ import {
   AdminStatusPill,
   AdminPagination,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminCampaignsPage() {
@@ -165,42 +166,39 @@ export default function AdminCampaignsPage() {
       header: 'Actions',
       align: 'right' as const,
       render: (row: any) => (
-        <div className="flex items-center justify-end gap-1.5">
-          {row.status !== 'active' && (
-            <button
-              onClick={() => {
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Approve Campaign',
+              icon: <CheckCircle className="w-3.5 h-3.5" />,
+              variant: 'success',
+              hidden: row.status === 'active',
+              onClick: () => {
                 setBudgetCap(row.budget_cap ? String(row.budget_cap) : '');
                 setModalState({ isOpen: true, campaign: row, action: 'approve' });
-              }}
-              className="px-2.5 py-1 text-xs font-semibold text-emerald-700 bg-white border border-emerald-300 hover:bg-emerald-50 flex items-center gap-1"
-            >
-              <CheckCircle className="w-3.5 h-3.5" />
-              Approve
-            </button>
-          )}
-          {row.status === 'active' && (
-            <button
-              onClick={() => {
+              },
+            },
+            {
+              label: 'Pause Campaign',
+              icon: <Pause className="w-3.5 h-3.5" />,
+              variant: 'warning',
+              hidden: row.status !== 'active',
+              onClick: () => {
                 setModalState({ isOpen: true, campaign: row, action: 'pause' });
-              }}
-              className="px-2.5 py-1 text-xs font-semibold text-amber-700 bg-white border border-amber-300 hover:bg-amber-50 flex items-center gap-1"
-            >
-              <Pause className="w-3.5 h-3.5" />
-              Pause
-            </button>
-          )}
-          {row.status !== 'rejected' && (
-            <button
-              onClick={() => {
+              },
+            },
+            {
+              label: 'Reject Campaign',
+              icon: <XCircle className="w-3.5 h-3.5" />,
+              variant: 'danger',
+              hidden: row.status === 'rejected',
+              dividerBefore: true,
+              onClick: () => {
                 setModalState({ isOpen: true, campaign: row, action: 'reject' });
-              }}
-              className="px-2.5 py-1 text-xs font-semibold text-rose-700 bg-white border border-rose-300 hover:bg-rose-50 flex items-center gap-1"
-            >
-              <XCircle className="w-3.5 h-3.5" />
-              Reject
-            </button>
-          )}
-        </div>
+              },
+            },
+          ]}
+        />
       ),
     },
   ];

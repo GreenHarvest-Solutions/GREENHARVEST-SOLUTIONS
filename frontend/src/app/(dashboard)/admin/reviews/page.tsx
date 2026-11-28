@@ -21,6 +21,7 @@ import {
   AdminTable,
   AdminPagination,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminReviewsPage() {
@@ -197,25 +198,24 @@ export default function AdminReviewsPage() {
       header: 'Actions',
       align: 'right' as const,
       render: (row: any) => (
-        <div className="flex items-center justify-end gap-1.5">
-          {row.is_hidden ? (
-            <button
-              onClick={() => handleRestoreReview(row)}
-              className="px-2.5 py-1 text-xs font-semibold text-emerald-700 bg-white border border-emerald-300 hover:bg-emerald-50 flex items-center gap-1"
-            >
-              <Eye className="w-3.5 h-3.5" />
-              Restore
-            </button>
-          ) : (
-            <button
-              onClick={() => setHideModal({ isOpen: true, review: row })}
-              className="px-2.5 py-1 text-xs font-semibold text-rose-700 bg-white border border-rose-300 hover:bg-rose-50 flex items-center gap-1"
-            >
-              <EyeOff className="w-3.5 h-3.5" />
-              Hide
-            </button>
-          )}
-        </div>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Restore Review',
+              icon: <Eye className="w-3.5 h-3.5" />,
+              variant: 'success',
+              hidden: !row.is_hidden,
+              onClick: () => handleRestoreReview(row),
+            },
+            {
+              label: 'Hide Review',
+              icon: <EyeOff className="w-3.5 h-3.5" />,
+              variant: 'danger',
+              hidden: Boolean(row.is_hidden),
+              onClick: () => setHideModal({ isOpen: true, review: row }),
+            },
+          ]}
+        />
       ),
     },
   ];

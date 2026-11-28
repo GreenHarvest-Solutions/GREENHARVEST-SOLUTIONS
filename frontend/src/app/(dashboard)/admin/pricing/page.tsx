@@ -20,6 +20,7 @@ import {
   AdminToolbar,
   AdminTable,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminPricingCorridorsPage() {
@@ -188,13 +189,16 @@ export default function AdminPricingCorridorsPage() {
       header: 'Action',
       align: 'right' as const,
       render: (row: any) => (
-        <Link
-          href={`/admin/products/${row.id}`}
-          className="px-2.5 py-1 text-xs font-semibold text-[#007a6c] bg-white border border-[#007a6c] hover:bg-teal-50 inline-flex items-center gap-1"
-        >
-          <ExternalLink className="w-3 h-3" />
-          Review Listing
-        </Link>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Review Listing',
+              icon: <ExternalLink className="w-3.5 h-3.5" />,
+              href: `/admin/products/${row.id}`,
+              variant: 'primary',
+            },
+          ]}
+        />
       ),
     },
   ];
@@ -252,16 +256,19 @@ export default function AdminPricingCorridorsPage() {
     },
     {
       key: 'actions',
-      header: 'Edit',
+      header: 'Actions',
       align: 'right' as const,
       render: (row: any) => (
-        <button
-          onClick={() => handleOpenUpsert(row)}
-          className="p-1 text-gray-600 hover:text-[#007a6c] border border-gray-300 hover:bg-gray-50 transition-colors"
-          title="Edit corridor"
-        >
-          <Edit2 className="w-3.5 h-3.5" />
-        </button>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Edit Corridor',
+              icon: <Edit2 className="w-3.5 h-3.5" />,
+              variant: 'primary',
+              onClick: () => handleOpenUpsert(row),
+            },
+          ]}
+        />
       ),
     },
   ];
