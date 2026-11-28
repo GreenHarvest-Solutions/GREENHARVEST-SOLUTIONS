@@ -10,6 +10,7 @@ import {
   AdminStatusPill,
   AdminModal,
   AdminTableColumn,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 import { BaseCard } from '@/components/admin/cards';
 
@@ -172,15 +173,18 @@ export default function AdminTeamPage() {
     },
     {
       header: 'Actions',
-      className: 'text-right w-36',
+      className: 'text-right w-20',
       render: (m) => (
-        <button
-          type="button"
-          onClick={() => handleOpenRoleModal(m)}
-          className="px-3 py-1.5 text-xs font-semibold text-gray-700 hover:text-gray-900 bg-white hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors shadow-2xs"
-        >
-          Assign Role
-        </button>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Assign Role',
+              icon: <i className="fa-solid fa-user-shield text-xs" />,
+              variant: 'primary',
+              onClick: () => handleOpenRoleModal(m),
+            },
+          ]}
+        />
       ),
     },
   ];

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { AdminActionMenu } from '@/components/admin/ui';
 
 interface PlatformUser {
   id: string | number;
@@ -253,17 +254,25 @@ export default function AdminUsersPage() {
                       </td>
 
                       <td className="py-3.5 px-4 text-right">
-                        {user.role !== 'admin' && (
-                          <button
-                            onClick={() => toggleUserStatus(user.id)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
-                              user.status === 'active'
-                                ? 'text-red-700 bg-red-50 hover:bg-red-100 border border-red-200'
-                                : 'text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200'
-                            }`}
-                          >
-                            {user.status === 'active' ? 'Suspend' : 'Activate'}
-                          </button>
+                        {user.role !== 'admin' ? (
+                          <AdminActionMenu
+                            items={[
+                              {
+                                label: user.status === 'active' ? 'Suspend User' : 'Activate User',
+                                icon: (
+                                  <i
+                                    className={`fa-solid ${
+                                      user.status === 'active' ? 'fa-ban' : 'fa-check'
+                                    } text-xs`}
+                                  />
+                                ),
+                                variant: user.status === 'active' ? 'danger' : 'success',
+                                onClick: () => toggleUserStatus(user.id),
+                              },
+                            ]}
+                          />
+                        ) : (
+                          <span className="text-xs text-gray-400">—</span>
                         )}
                       </td>
                     </tr>
