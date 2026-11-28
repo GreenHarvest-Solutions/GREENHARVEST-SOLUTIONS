@@ -12,7 +12,7 @@ const inventoryService = require("./inventoryService");
 const { normalizeRole } = require("../utils/roles");
 const { isPositiveInteger } = require("../utils/validators");
 
-const allowedOrderStatuses = ["pending", "confirmed", "collected", "in_transit", "delivered", "returned"];
+const allowedOrderStatuses = ["pending", "confirmed", "collected", "in_transit", "delivered", "returned", "cancelled"];
 const allowedPaymentStatuses = ["pending", "paid", "failed", "refunded"];
 const allowedDeliveryStatuses = [
 	"pending",
