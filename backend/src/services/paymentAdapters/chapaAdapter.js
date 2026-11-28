@@ -21,8 +21,8 @@ class ChapaAdapter extends BasePaymentAdapter {
       callback_url: process.env.CHAPA_CALLBACK_URL || "https://api.greenharvest.com/api/payments/webhook/chapa",
       return_url: `${returnUrl}?tx_ref=${txRef}&order_id=${order.id}&provider=chapa`,
       customization: {
-        title: "GreenHarvest Payment",
-        description: `Order ${order.order_number || order.id}`,
+        title: "GreenHarvest",
+        description: `Order ${order.order_number || order.id}`.slice(0, 50),
       },
     };
 
