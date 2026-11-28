@@ -560,7 +560,7 @@ export default function BuyerDashboard() {
       </header>
 
       {/* ════════════════ MAIN MARKETPLACE WORKBENCH ════════════════ */}
-      <main className="flex-1 max-w-[1480px] mx-auto w-full px-4 md:px-8 py-6 flex flex-col gap-5">
+      <main className="flex-1 w-full pl-3 pr-4 md:pl-4 md:pr-8 py-6 flex flex-col gap-5">
         {/* Top Breadcrumb + Title + Quick Action Strip */}
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-200 pb-4">
           <div>
@@ -581,9 +581,7 @@ export default function BuyerDashboard() {
               <h1 className="text-lg md:text-xl font-bold text-gray-900 uppercase tracking-wider">
                 Fresh Produce Marketplace
               </h1>
-              <span className="text-xs font-semibold text-gray-600 bg-gray-50 border border-gray-300 px-2 py-0.5 tabular-nums">
-                {filteredProducts.length} {filteredProducts.length === 1 ? 'listing' : 'listings'}
-              </span>
+              
             </div>
           </div>
 
