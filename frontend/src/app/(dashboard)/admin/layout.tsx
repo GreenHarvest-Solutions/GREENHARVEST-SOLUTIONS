@@ -31,7 +31,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <AdminSidebar />
 
         {/* Full-height Main View Container */}
-        <main className="flex-1 flex flex-col h-full overflow-hidden min-w-0 bg-white">
+        <main className="flex-1 flex flex-col h-full overflow-y-auto overflow-x-hidden min-w-0 bg-white">
           {children}
         </main>
       </div>
