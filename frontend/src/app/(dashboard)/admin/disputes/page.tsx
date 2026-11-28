@@ -28,6 +28,7 @@ import {
   AdminPagination,
   AdminEmptyState,
   AdminTabs,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminDisputesPage() {
@@ -242,13 +243,16 @@ export default function AdminDisputesPage() {
       header: 'Action',
       className: 'text-right',
       accessor: (row: any) => (
-        <Link
-          href={`/admin/disputes/${row.id}`}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-white bg-[#1f5400] hover:bg-[#173e00] transition-colors"
-        >
-          <Scale className="w-3 h-3" />
-          <span>Arbitrate</span>
-        </Link>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Arbitrate Claim',
+              icon: <Scale className="w-3.5 h-3.5" />,
+              href: `/admin/disputes/${row.id}`,
+              variant: 'primary',
+            },
+          ]}
+        />
       ),
     },
   ];

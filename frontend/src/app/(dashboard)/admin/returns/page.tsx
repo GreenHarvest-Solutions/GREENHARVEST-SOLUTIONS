@@ -25,6 +25,7 @@ import {
   AdminEmptyState,
   AdminTabs,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminReturnsPage() {
@@ -206,24 +207,24 @@ export default function AdminReturnsPage() {
       header: 'Actions',
       className: 'text-right',
       accessor: (row: any) => (
-        <div className="flex items-center justify-end gap-1.5">
-          <button
-            onClick={() =>
-              setStatusModal({
-                isOpen: true,
-                returnRecord: row,
-                status: row.status === 'pending' ? 'received' : row.status,
-                restockQuantity: String(row.restock_quantity || 0),
-                notes: '',
-                isSubmitting: false,
-              })
-            }
-            className="px-2 py-1 text-[11px] font-bold text-gray-700 bg-white hover:bg-gray-50 border border-gray-300 flex items-center gap-1"
-          >
-            <SlidersHorizontal className="w-3 h-3" />
-            <span>Intake / Restock</span>
-          </button>
-        </div>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Intake / Restock',
+              icon: <SlidersHorizontal className="w-3.5 h-3.5" />,
+              variant: 'primary',
+              onClick: () =>
+                setStatusModal({
+                  isOpen: true,
+                  returnRecord: row,
+                  status: row.status === 'pending' ? 'received' : row.status,
+                  restockQuantity: String(row.restock_quantity || 0),
+                  notes: '',
+                  isSubmitting: false,
+                }),
+            },
+          ]}
+        />
       ),
     },
   ];

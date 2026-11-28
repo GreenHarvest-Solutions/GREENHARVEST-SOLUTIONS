@@ -27,6 +27,7 @@ import {
   AdminEmptyState,
   AdminTabs,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminOrdersPage() {
@@ -306,48 +307,47 @@ export default function AdminOrdersPage() {
       header: 'Actions',
       className: 'text-right',
       accessor: (row: any) => (
-        <div className="flex items-center justify-end gap-1.5">
-          <Link
-            href={`/admin/orders/${row.id}`}
-            className="p-1.5 text-gray-600 hover:text-[#1f5400] hover:bg-gray-100 rounded-none border border-gray-200 transition-colors"
-            title="Inspect Dossier"
-          >
-            <Eye className="w-3.5 h-3.5" />
-          </Link>
-          <button
-            onClick={() =>
-              setStatusModal({
-                isOpen: true,
-                order: row,
-                status: row.order_status || 'confirmed',
-                reason: '',
-                isSubmitting: false,
-              })
-            }
-            className="p-1.5 text-gray-600 hover:text-amber-800 hover:bg-amber-50 rounded-none border border-gray-200 transition-colors"
-            title="Override State"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={() => {
-              const maxRefund = Math.max(0, parseFloat(row.total_price) - parseFloat(row.refund_amount || 0));
-              setRefundModal({
-                isOpen: true,
-                order: row,
-                amount: maxRefund.toFixed(2),
-                refundFull: true,
-                reason: '',
-                isSubmitting: false,
-              });
-            }}
-            disabled={row.order_status === 'refunded'}
-            className="p-1.5 text-gray-600 hover:text-red-700 hover:bg-red-50 disabled:opacity-30 rounded-none border border-gray-200 transition-colors"
-            title="Issue Refund"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Inspect Dossier',
+              icon: <Eye className="w-3.5 h-3.5" />,
+              href: `/admin/orders/${row.id}`,
+              variant: 'primary',
+            },
+            {
+              label: 'Override State',
+              icon: <SlidersHorizontal className="w-3.5 h-3.5" />,
+              variant: 'warning',
+              onClick: () =>
+                setStatusModal({
+                  isOpen: true,
+                  order: row,
+                  status: row.order_status || 'confirmed',
+                  reason: '',
+                  isSubmitting: false,
+                }),
+            },
+            {
+              label: 'Issue Refund',
+              icon: <RotateCcw className="w-3.5 h-3.5" />,
+              variant: 'danger',
+              disabled: row.order_status === 'refunded',
+              dividerBefore: true,
+              onClick: () => {
+                const maxRefund = Math.max(0, parseFloat(row.total_price) - parseFloat(row.refund_amount || 0));
+                setRefundModal({
+                  isOpen: true,
+                  order: row,
+                  amount: maxRefund.toFixed(2),
+                  refundFull: true,
+                  reason: '',
+                  isSubmitting: false,
+                });
+              },
+            },
+          ]}
+        />
       ),
     },
   ];
