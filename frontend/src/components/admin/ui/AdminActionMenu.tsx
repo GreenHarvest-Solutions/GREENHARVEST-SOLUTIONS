@@ -107,7 +107,7 @@ export function AdminActionMenu({ items, align = 'right', label = 'Row actions' 
           e.stopPropagation();
           setOpen((prev) => !prev);
         }}
-        className="p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-gray-100 border border-transparent hover:border-gray-200 transition-colors focus:outline-none focus:ring-2 focus:ring-[#007a6c]/30 cursor-pointer"
+        className="p-1.5 rounded-none text-gray-600 hover:text-gray-900 hover:bg-gray-50 border border-gray-200 hover:border-gray-300 transition-colors focus:outline-none focus:ring-1 focus:ring-[#1f5400] cursor-pointer"
       >
         <MoreVertical className="w-4 h-4" />
       </button>
@@ -121,9 +121,9 @@ export function AdminActionMenu({ items, align = 'right', label = 'Row actions' 
             top: coords.openUp ? undefined : coords.top,
             bottom: coords.openUp ? window.innerHeight - coords.top : undefined,
             left: coords.left,
-            width: 200,
+            width: 208,
           }}
-          className="z-50 bg-white border border-gray-200 rounded-lg shadow-lg py-1.5 text-left"
+          className="z-50 bg-white border border-gray-300 rounded-none shadow-xl py-1 text-left"
         >
           {visibleItems.map((item, idx) => {
             const cls = `w-full px-3 py-2 text-xs flex items-center gap-2 transition-colors text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${

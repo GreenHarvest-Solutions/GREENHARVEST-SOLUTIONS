@@ -69,16 +69,16 @@ export function AdminModal({
       aria-modal="true"
     >
       <div
-        className={`bg-white rounded-2xl p-6 ${maxWidthClass} w-full shadow-2xl border border-gray-100 flex flex-col gap-5 my-8 animate-in zoom-in-95 duration-150`}
+        className={`bg-white rounded-none p-6 ${maxWidthClass} w-full shadow-2xl border border-gray-300 flex flex-col gap-5 my-8 animate-in zoom-in-95 duration-150`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+        <div className="flex items-center justify-between border-b border-gray-200 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-[#286c00] flex items-center justify-center text-sm font-bold shrink-0">
+            <div className="w-8 h-8 rounded-none border border-gray-300 bg-gray-50 text-[#1f5400] flex items-center justify-center text-xs font-bold shrink-0">
               <i className={`fa-solid ${icon}`} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900 tracking-tight [text-wrap:balance]">
+              <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider [text-wrap:balance]">
                 {title}
               </h2>
               {displaySubtitle && (
@@ -90,7 +90,7 @@ export function AdminModal({
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 text-sm p-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#286c00]"
+            className="text-gray-400 hover:text-gray-800 text-sm p-1.5 rounded-none border border-transparent hover:border-gray-300 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#1f5400]"
             aria-label="Close dialog"
             type="button"
           >

@@ -26,15 +26,15 @@ export function AdminPageHeader({
   const displayDescription = description || subtitle;
 
   return (
-    <header className="px-8 py-5 border-b border-gray-100 bg-white flex flex-wrap items-center justify-between gap-4 shrink-0">
+    <header className="sticky top-0 z-20 px-6 lg:px-8 py-3.5 border-b border-gray-300 bg-white flex flex-wrap items-center justify-between gap-4 shrink-0">
       <div>
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav className="flex items-center gap-1.5 text-xs text-gray-500 mb-2">
+          <nav className="flex items-center gap-1.5 text-[11px] text-gray-500 mb-1.5">
             {breadcrumbs.map((b, i) => (
               <React.Fragment key={i}>
                 {i > 0 && <span className="text-gray-400">/</span>}
                 {b.href ? (
-                  <a href={b.href} className="hover:text-[#007a6c] transition-colors">
+                  <a href={b.href} className="hover:text-[#1f5400] transition-colors">
                     {b.label}
                   </a>
                 ) : (
@@ -45,22 +45,22 @@ export function AdminPageHeader({
           </nav>
         )}
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-100 text-[#286c00] flex items-center justify-center text-sm font-bold shrink-0">
+          <div className="w-8 h-8 rounded-none border border-gray-300 bg-gray-50 text-[#1f5400] flex items-center justify-center text-xs font-bold shrink-0">
             <i className={`fa-solid ${icon}`} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold text-gray-900 tracking-tight [text-wrap:balance]">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-sm font-bold text-gray-900 uppercase tracking-wider [text-wrap:balance]">
                 {title}
               </h1>
               {badge !== undefined && (
-                <span className="text-xs font-bold text-[#1f5400] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full uppercase tabular-nums">
+                <span className="text-xs font-semibold text-gray-600 bg-gray-50 border border-gray-300 px-2 py-0.5 rounded-none tabular-nums">
                   {typeof badge === 'number' ? `${badge.toLocaleString()} ${badgeLabel || 'Records'}` : badge}
                 </span>
               )}
             </div>
             {displayDescription && (
-              <p className="text-xs text-gray-600 mt-0.5">
+              <p className="text-xs text-gray-500 mt-0.5">
                 {displayDescription}
               </p>
             )}
@@ -69,7 +69,7 @@ export function AdminPageHeader({
       </div>
 
       {actions && (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {actions}
         </div>
       )}

@@ -35,7 +35,7 @@ export function AdminTabs({
             onClick={() => onChange(tabKey)}
             className={`px-3 py-1.5 rounded-none text-xs font-semibold flex items-center gap-2 transition-all border ${
               isActive
-                ? 'bg-[#007a6c] text-white border-[#007a6c]'
+                ? 'bg-[#1f5400] text-white border-[#1f5400]'
                 : 'bg-white hover:bg-gray-50 text-gray-700 border-gray-300'
             }`}
           >

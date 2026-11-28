@@ -70,9 +70,9 @@ export function AdminTable<T>({
   }
 
   return (
-    <div className="overflow-x-auto bg-white border border-gray-300">
+    <div className="overflow-x-auto bg-white border border-gray-300 rounded-none">
       <table className="w-full text-left text-xs">
-        <thead className="bg-[#FCF9F8] border-b border-gray-300 text-gray-700 font-bold uppercase tracking-wider text-xs">
+        <thead className="bg-gray-50/70 border-b border-gray-300 text-gray-700 font-bold uppercase tracking-wider text-[11px]">
           <tr>
             {columns.map((col, idx) => {
               const alignClass =
@@ -106,9 +106,9 @@ export function AdminTable<T>({
               <tr
                 key={key}
                 onClick={() => onRowClick && onRowClick(row)}
-                className={`hover:bg-gray-50/80 transition-colors ${
-                  rowIdx % 2 === 1 ? 'bg-[#FCF9F8]/50' : 'bg-white'
-                } ${onRowClick ? 'cursor-pointer' : ''}`}
+                className={`bg-white hover:bg-gray-50/80 transition-colors ${
+                  onRowClick ? 'cursor-pointer' : ''
+                }`}
               >
                 {columns.map((col, colIdx) => {
                   const alignClass =
