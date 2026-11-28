@@ -10,12 +10,6 @@ import { useCart } from '@/contexts/CartContext';
 
 const STAR_VALUES = [1, 2, 3, 4, 5];
 
-const IMAGE_VIEWS = [
-    { label: 'Center view', position: '50% 50%' },
-    { label: 'Top view', position: '50% 18%' },
-    { label: 'Bottom view', position: '50% 82%' },
-];
-
 interface ProductReview {
     id?: number | string;
     review_id?: number | string;
@@ -99,6 +93,9 @@ export default function ProductDetailPage() {
                     api.getProductReviews(id).catch(() => null)
                 ]);
                 setProduct(productRes.product);
+                if (productRes.product?.min_order_quantity && Number(productRes.product.min_order_quantity) > 1) {
+                    setQuantity(Number(productRes.product.min_order_quantity));
+                }
                 if (reviewsRes) {
                     setReviewsData(reviewsRes);
                 }
@@ -204,9 +201,30 @@ export default function ProductDetailPage() {
     const averageRating = reviewsData?.average_rating ? Number(reviewsData.average_rating) : 0;
     const totalReviews = reviewsData?.total_reviews ? Number(reviewsData.total_reviews) : 0;
     const stockValue = product ? Number(product.stock) : 0;
+    const minOrderQty = Math.max(1, Number((product as any)?.min_order_quantity || 1));
+    const unitLabel = (product as any)?.unit || 'kg';
     const isInStock = stockValue > 0;
     const stockLabel = stockValue > 50 ? 'In stock' : stockValue > 0 ? 'Low stock' : 'Out of stock';
     const stockTone = stockValue > 50 ? 'text-[#286c00]' : stockValue > 0 ? 'text-amber-700' : 'text-red-700';
+
+    const productImages = React.useMemo(() => {
+        if (!product) return [] as string[];
+        const rawImages = (product as any).images;
+        let extra: string[] = [];
+        if (Array.isArray(rawImages)) {
+            extra = rawImages.filter((u): u is string => typeof u === 'string' && u.trim().length > 0);
+        } else if (typeof rawImages === 'string' && rawImages.trim().startsWith('[')) {
+            try {
+                const parsed = JSON.parse(rawImages);
+                if (Array.isArray(parsed)) {
+                    extra = parsed.filter((u): u is string => typeof u === 'string' && u.trim().length > 0);
+                }
+            } catch {
+                // ignore malformed json
+            }
+        }
+        return Array.from(new Set([product.image_url, ...extra].filter((u): u is string => Boolean(u && u.trim()))));
+    }, [product]);
 
     if (loading) {
         return (
@@ -304,14 +322,14 @@ export default function ProductDetailPage() {
 
                 <div className="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,66fr)_minmax(340px,34fr)] xl:gap-8">
                     {/* Hero card */}
-                    <section className="min-w-0 border border-[#D1D5DB] bg-white lg:col-start-1 lg:row-start-1">
+                    <section className="min-w-0 rounded-lg border border-gray-200 bg-white lg:col-start-1 lg:row-start-1">
                         <div className="p-5 sm:p-6">
                             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] pb-3">
                                 <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#286c00]">
                                     <span className="material-symbols-outlined text-[16px]">verified</span>
-                                    Farm-direct listing
+                                    {product.farmer_name || 'Verified Producer'}
                                 </p>
-                                <span className={`border px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${isInStock ? 'border-[#286c00] text-[#286c00]' : 'border-red-300 text-red-700'}`}>
+                                <span className={`rounded-md border px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${isInStock ? 'border-emerald-200 bg-emerald-50 text-[#286c00]' : 'border-red-200 bg-red-50 text-red-700'}`}>
                                     {stockLabel}
                                 </span>
                             </div>
@@ -319,12 +337,11 @@ export default function ProductDetailPage() {
                             <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
                                 {/* Gallery */}
                                 <div className="min-w-0">
-                                    <div className="relative aspect-square overflow-hidden border border-[#D1D5DB] bg-white">
-                                        {product.image_url ? (
+                                    <div className="relative aspect-square overflow-hidden rounded-lg border border-gray-200 bg-white">
+                                        {productImages.length > 0 ? (
                                             <img
-                                                src={product.image_url}
+                                                src={productImages[activeImage] || productImages[0]}
                                                 className="h-full w-full object-cover"
-                                                style={{ objectPosition: IMAGE_VIEWS[activeImage].position }}
                                                 alt={product.name}
                                             />
                                         ) : (
@@ -333,38 +350,33 @@ export default function ProductDetailPage() {
                                             </div>
                                         )}
                                         {hasDiscount && (
-                                            <span className="absolute left-3 top-3 bg-[#286c00] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white tabular-nums">
+                                            <span className="absolute left-3 top-3 rounded-md bg-rose-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white tabular-nums">
                                                 Save {discountPercent}%
                                             </span>
                                         )}
                                     </div>
 
-                                    {/* 3-thumbnail rail */}
-                                    <div className="mt-2 grid grid-cols-3 gap-2" aria-label="Product image views">
-                                        {IMAGE_VIEWS.map((view, index) => (
-                                            <button
-                                                key={view.label}
-                                                type="button"
-                                                onClick={() => setActiveImage(index)}
-                                                aria-label={`Show ${view.label}`}
-                                                aria-pressed={activeImage === index}
-                                                className={`relative aspect-square overflow-hidden border bg-white transition-colors ${activeImage === index ? 'border-[#286c00]' : 'border-[#D1D5DB] hover:border-[#9CA3AF]'}`}
-                                            >
-                                                {product.image_url ? (
+                                    {/* Real multi-image thumbnail rail (only shown when > 1 distinct image) */}
+                                    {productImages.length > 1 && (
+                                        <div className="mt-2 grid grid-cols-4 gap-2" aria-label="Product images">
+                                            {productImages.map((imgUrl, index) => (
+                                                <button
+                                                    key={`${imgUrl}-${index}`}
+                                                    type="button"
+                                                    onClick={() => setActiveImage(index)}
+                                                    aria-label={`Show image ${index + 1}`}
+                                                    aria-pressed={activeImage === index}
+                                                    className={`relative aspect-square overflow-hidden rounded-md border bg-white transition-colors ${activeImage === index ? 'border-[#286c00] ring-1 ring-[#286c00]' : 'border-gray-200 hover:border-gray-400'}`}
+                                                >
                                                     <img
-                                                        src={product.image_url}
+                                                        src={imgUrl}
                                                         className="h-full w-full object-cover"
-                                                        style={{ objectPosition: view.position }}
-                                                        alt={`${product.name} — ${view.label}`}
+                                                        alt={`${product.name} — view ${index + 1}`}
                                                     />
-                                                ) : (
-                                                    <span className="flex h-full w-full items-center justify-center">
-                                                        <span className="material-symbols-outlined text-xl text-[#D1D5DB]">image</span>
-                                                    </span>
-                                                )}
-                                            </button>
-                                        ))}
-                                    </div>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* Quick info */}
@@ -517,68 +529,97 @@ export default function ProductDetailPage() {
                     </section>
 
                     {/* Sticky purchase panel */}
-                    <aside className="min-w-0 self-start border border-[#D1D5DB] bg-white lg:sticky lg:top-[89px] lg:col-start-2 lg:row-span-2 lg:row-start-1">
+                    <aside className="min-w-0 self-start rounded-lg border border-gray-200 bg-white lg:sticky lg:top-[89px] lg:col-start-2 lg:row-span-2 lg:row-start-1">
                         <div className="border-b border-[#E5E7EB] p-5">
                             <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">
-                                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6B7280]">Purchase</p>
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6B7280]">Purchase Summary</p>
                                     <p className="mt-1 truncate text-sm font-extrabold text-[#111827]">{product.name}</p>
                                 </div>
-                                <span className={`shrink-0 border px-2 py-1 text-[9px] font-bold uppercase tracking-wider ${isInStock ? 'border-[#286c00] text-[#286c00]' : 'border-red-300 text-red-700'}`}>
+                                <span className={`shrink-0 rounded-md border px-2 py-1 text-[9px] font-bold uppercase tracking-wider ${isInStock ? 'border-emerald-200 bg-emerald-50 text-[#286c00]' : 'border-red-200 bg-red-50 text-red-700'}`}>
                                     {isInStock ? 'Available' : 'Sold out'}
                                 </span>
                             </div>
                             <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-[#E5E7EB] pt-3">
-                                <span className="text-[10px] uppercase tracking-wider text-[#6B7280]">Unit price</span>
-                                <span className="text-lg font-black text-[#286c00] tabular-nums">ETB {formatMoney(displayPrice)}</span>
+                                <span className="text-[10px] uppercase tracking-wider text-[#6B7280]">Price per {unitLabel}</span>
+                                <div className="text-right">
+                                    <span className="text-lg font-black text-[#286c00] tabular-nums">ETB {formatMoney(displayPrice)}</span>
+                                    {hasDiscount && (
+                                        <span className="ml-2 text-xs text-gray-400 line-through tabular-nums">ETB {formatMoney(product.price)}</span>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
                         <div className="p-5">
-                            {/* Freshness Commitment */}
-                            <div className="pt-1">
-                                <p className="flex items-center gap-2 text-xs font-bold text-[#286c00]">
-                                    <span className="material-symbols-outlined text-[18px]">verified_user</span>
-                                    Freshness Commitment
-                                </p>
-                                <div className="mt-3 space-y-3">
-                                    <div className="flex gap-2.5">
-                                        <span className="material-symbols-outlined mt-0.5 text-[16px] text-[#286c00]">local_shipping</span>
-                                        <div className="flex-1">
-                                            <p className="text-xs font-bold text-[#111827]">Fast Delivery</p>
-                                            <p className="mt-0.5 text-[10px] text-[#6B7280]">Direct from farm to your door</p>
-                                        </div>
+                            {/* Dynamic Product & Fulfillment Facts */}
+                            <div className="space-y-2.5 text-xs">
+                                <div className="flex items-start justify-between gap-3">
+                                    <span className="flex items-center gap-1.5 text-[#6B7280]">
+                                        <span className="material-symbols-outlined text-[15px] text-[#286c00]">storefront</span>
+                                        Producer
+                                    </span>
+                                    <span className="text-right font-semibold text-[#111827]">
+                                        {product.farmer_name || 'Partner Farm'}
+                                        {product.farm_location ? ` · ${product.farm_location}` : ''}
+                                    </span>
+                                </div>
+
+                                {(product as any).harvest_date && (
+                                    <div className="flex items-center justify-between gap-3">
+                                        <span className="flex items-center gap-1.5 text-[#6B7280]">
+                                            <span className="material-symbols-outlined text-[15px] text-[#286c00]">agriculture</span>
+                                            Harvest Date
+                                        </span>
+                                        <span className="font-semibold text-[#111827] tabular-nums">
+                                            {formatDate((product as any).harvest_date)}
+                                            {(product as any).shelf_life_days ? ` (${(product as any).shelf_life_days}d shelf)` : ''}
+                                        </span>
                                     </div>
-                                    <div className="flex gap-2.5">
-                                        <span className="material-symbols-outlined text-[16px] text-[#286c00]">replay</span>
-                                        <div className="flex-1">
-                                            <p className="text-xs font-bold text-[#111827]">Quality Guarantee</p>
-                                            <p className="mt-0.5 text-[10px] text-[#6B7280]">Checked before dispatch</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex gap-2.5">
-                                        <span className="material-symbols-outlined mt-0.5 text-[16px] text-[#286c00]">verified_user</span>
-                                        <div className="flex-1">
-                                            <p className="text-xs font-bold text-[#111827]">Secure Payments</p>
-                                            <p className="mt-0.5 text-[10px] text-[#6B7280]">Encrypted processing.</p>
-                                        </div>
-                                    </div>
+                                )}
+
+                                <div className="flex items-center justify-between gap-3">
+                                    <span className="flex items-center gap-1.5 text-[#6B7280]">
+                                        <span className="material-symbols-outlined text-[15px] text-[#286c00]">shopping_bag</span>
+                                        Min Order
+                                    </span>
+                                    <span className="font-semibold text-[#111827] tabular-nums">
+                                        {minOrderQty} {unitLabel}
+                                    </span>
+                                </div>
+
+                                <div className="flex items-start justify-between gap-3">
+                                    <span className="flex items-center gap-1.5 text-[#6B7280] shrink-0">
+                                        <span className="material-symbols-outlined text-[15px] text-[#286c00]">local_shipping</span>
+                                        Fulfillment
+                                    </span>
+                                    <span className="text-right font-semibold text-[#111827]">
+                                        {[
+                                            (product as any).pickup_available !== false ? 'Farm Pickup' : null,
+                                            (product as any).farmer_delivery_available
+                                                ? `Farmer Direct${(product as any).delivery_radius_km ? ` (${(product as any).delivery_radius_km} km)` : ''}`
+                                                : null,
+                                            'Courier',
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </span>
                                 </div>
                             </div>
 
                             {/* Quantity */}
-                            <div className="mt-5">
+                            <div className="mt-5 border-t border-[#E5E7EB] pt-4">
                                 <div className="flex items-center justify-between gap-2">
-                                    <label className="text-xs font-bold text-[#111827]">Quantity</label>
-                                    <span className="text-[10px] text-[#6B7280] tabular-nums">{stockValue.toLocaleString('en-US')} available</span>
+                                    <label className="text-xs font-bold text-[#111827]">Quantity ({unitLabel})</label>
+                                    <span className="text-[10px] text-[#6B7280] tabular-nums">{stockValue.toLocaleString('en-US')} {unitLabel} available</span>
                                 </div>
-                                <div className="mt-2 flex items-stretch border border-[#D1D5DB] bg-white">
+                                <div className="mt-2 flex items-stretch overflow-hidden rounded-md border border-gray-200 bg-white">
                                     <button
                                         type="button"
-                                        onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                        disabled={quantity <= 1}
+                                        onClick={() => setQuantity(Math.max(minOrderQty, quantity - 1))}
+                                        disabled={quantity <= minOrderQty}
                                         aria-label="Decrease quantity"
-                                        className="flex h-11 w-11 items-center justify-center border-r border-[#D1D5DB] bg-white text-[#4B5563] transition-colors hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:text-[#D1D5DB]"
+                                        className="flex h-11 w-11 items-center justify-center border-r border-gray-200 bg-gray-50 text-[#4B5563] transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-[#D1D5DB]"
                                     >
                                         <span className="material-symbols-outlined text-[18px]">remove</span>
                                     </button>
@@ -594,7 +635,7 @@ export default function ProductDetailPage() {
                                         onClick={() => setQuantity(Math.min(stockValue, quantity + 1))}
                                         disabled={quantity >= stockValue}
                                         aria-label="Increase quantity"
-                                        className="flex h-11 w-11 items-center justify-center border-l border-[#D1D5DB] bg-white text-[#4B5563] transition-colors hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:text-[#D1D5DB]"
+                                        className="flex h-11 w-11 items-center justify-center border-l border-gray-200 bg-gray-50 text-[#4B5563] transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-[#D1D5DB]"
                                     >
                                         <span className="material-symbols-outlined text-[18px]">add</span>
                                     </button>
@@ -602,10 +643,10 @@ export default function ProductDetailPage() {
                             </div>
 
                             {/* Subtotal */}
-                            <div className="mt-4 border border-[#D1D5DB] bg-white p-4">
+                            <div className="mt-4 rounded-md border border-gray-200 bg-gray-50/60 p-4">
                                 <div className="flex items-baseline justify-between gap-2 text-sm">
                                     <span className="text-[#4B5563]">
-                                        Subtotal <span className="text-[#6B7280] tabular-nums">({quantity} {quantity === 1 ? 'item' : 'items'})</span>
+                                        Subtotal <span className="text-[#6B7280] tabular-nums">({quantity} {unitLabel})</span>
                                     </span>
                                     <span className="text-lg font-black text-[#111827] tabular-nums">ETB {formatMoney(displayPrice * quantity)}</span>
                                 </div>
@@ -615,7 +656,7 @@ export default function ProductDetailPage() {
                                         <span className="font-bold text-[#286c00] tabular-nums">ETB {formatMoney((Number(product.price) - Number(product.discount_price!)) * quantity)}</span>
                                     </div>
                                 )}
-                                <p className="mt-2 text-[10px] text-[#6B7280]">Tax excluded. Delivery calculated at checkout.</p>
+                                <p className="mt-2 text-[10px] text-[#6B7280]">Delivery fee calculated by branch &amp; zone at checkout.</p>
                             </div>
 
                             {/* Actions */}
@@ -624,7 +665,7 @@ export default function ProductDetailPage() {
                                     type="button"
                                     onClick={handleAddToCart}
                                     disabled={addingToCart || addedSuccess || !isInStock}
-                                    className={`flex h-12 w-full items-center justify-center gap-2 rounded-none text-sm font-bold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${addedSuccess ? 'bg-[#1f5400]' : 'bg-[#286c00] hover:bg-[#1f5400]'}`}
+                                    className={`flex h-12 w-full items-center justify-center gap-2 rounded-md text-sm font-bold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${addedSuccess ? 'bg-[#1f5400]' : 'bg-[#286c00] hover:bg-[#1f5400]'}`}
                                 >
                                     {addingToCart ? (
                                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
@@ -644,7 +685,7 @@ export default function ProductDetailPage() {
                                     type="button"
                                     onClick={handleBuyNow}
                                     disabled={buyingNow || !isInStock}
-                                    className="flex h-12 w-full items-center justify-center gap-2 rounded-none border border-[#286c00] bg-white text-sm font-bold text-[#286c00] transition-colors hover:bg-[#F0FDF4] disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="flex h-12 w-full items-center justify-center gap-2 rounded-md border border-[#286c00] bg-white text-sm font-bold text-[#286c00] transition-colors hover:bg-[#F0FDF4] disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {buyingNow ? (
                                         <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#286c00] border-t-transparent"></div>
@@ -659,7 +700,7 @@ export default function ProductDetailPage() {
                                 <button
                                     type="button"
                                     onClick={handleShare}
-                                    className="flex h-10 items-center justify-center gap-2 rounded-none border border-[#D1D5DB] bg-white text-xs font-bold text-[#4B5563] transition-colors hover:border-[#286c00] hover:text-[#286c00]"
+                                    className="flex h-10 items-center justify-center gap-2 rounded-md border border-gray-200 bg-gray-50 text-xs font-bold text-[#4B5563] transition-colors hover:border-[#286c00] hover:text-[#286c00]"
                                 >
                                     <span className="material-symbols-outlined text-[16px]">share</span>
                                     Share
@@ -668,7 +709,7 @@ export default function ProductDetailPage() {
                                     type="button"
                                     onClick={handleSave}
                                     aria-pressed={isSaved}
-                                    className={`flex h-10 items-center justify-center gap-2 rounded-none border bg-white text-xs font-bold transition-colors ${isSaved ? 'border-[#286c00] text-[#286c00]' : 'border-[#D1D5DB] text-[#4B5563] hover:border-[#286c00] hover:text-[#286c00]'}`}
+                                    className={`flex h-10 items-center justify-center gap-2 rounded-md border text-xs font-bold transition-colors ${isSaved ? 'border-[#286c00] bg-emerald-50 text-[#286c00]' : 'border-gray-200 bg-gray-50 text-[#4B5563] hover:border-[#286c00] hover:text-[#286c00]'}`}
                                 >
                                     <span
                                         className="material-symbols-outlined text-[16px]"
@@ -678,11 +719,6 @@ export default function ProductDetailPage() {
                                     </span>
                                     {isSaved ? 'Saved' : 'Save'}
                                 </button>
-                            </div>
-
-                            <div className="mt-4 flex items-center justify-center gap-2 border-t border-[#E5E7EB] pt-3 text-[10px] text-[#6B7280]">
-                                <span className="material-symbols-outlined text-[14px] text-[#286c00]">lock</span>
-                                Secure checkout • Farm-direct delivery
                             </div>
                         </div>
                     </aside>
