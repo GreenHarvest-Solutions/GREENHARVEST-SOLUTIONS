@@ -30,6 +30,7 @@ import {
   AdminPagination,
   AdminTabs,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminRiskPage() {
@@ -326,24 +327,23 @@ export default function AdminRiskPage() {
       render: (f: any) => {
         const isResolved = f.status === 'resolved_safe' || f.status === 'action_taken';
         return (
-          <button
-            onClick={() =>
-              setResolveModal({
-                isOpen: true,
-                flag: f,
-                status: isResolved ? f.status : 'resolved_safe',
-                resolutionNotes: f.resolution_notes || '',
-                isSubmitting: false,
-              })
-            }
-            className={`px-3 py-1 text-xs font-bold rounded-none transition-colors ${
-              !isResolved
-                ? 'bg-[#1f5400] hover:bg-[#173e00] text-white'
-                : 'bg-white border border-gray-300 hover:bg-gray-50 text-gray-700'
-            }`}
-          >
-            {!isResolved ? 'Resolve Flag' : 'Review Dossier'}
-          </button>
+          <AdminActionMenu
+            items={[
+              {
+                label: !isResolved ? 'Resolve Flag' : 'Review Dossier',
+                icon: <i className={`fa-solid ${!isResolved ? 'fa-shield-check' : 'fa-folder-open'} text-xs`} />,
+                variant: !isResolved ? 'success' : 'primary',
+                onClick: () =>
+                  setResolveModal({
+                    isOpen: true,
+                    flag: f,
+                    status: isResolved ? f.status : 'resolved_safe',
+                    resolutionNotes: f.resolution_notes || '',
+                    isSubmitting: false,
+                  }),
+              },
+            ]}
+          />
         );
       },
     },

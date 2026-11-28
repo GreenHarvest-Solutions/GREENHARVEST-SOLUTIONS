@@ -28,6 +28,7 @@ import {
   AdminPagination,
   AdminTabs,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminSupportPage() {
@@ -318,13 +319,16 @@ export default function AdminSupportPage() {
       header: 'Actions',
       align: 'right',
       render: (t: any) => (
-        <Link
-          href={`/admin/support/${t.id}`}
-          className="inline-flex items-center gap-1 px-3 py-1 bg-white border border-gray-300 hover:border-gray-400 hover:bg-gray-50 text-gray-800 text-xs font-bold rounded-none transition-colors"
-        >
-          <span>Open Thread</span>
-          <ArrowRight className="w-3 h-3 text-gray-500" />
-        </Link>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Open Thread',
+              icon: <ArrowRight className="w-3.5 h-3.5" />,
+              href: `/admin/support/${t.id}`,
+              variant: 'primary',
+            },
+          ]}
+        />
       ),
     },
   ];

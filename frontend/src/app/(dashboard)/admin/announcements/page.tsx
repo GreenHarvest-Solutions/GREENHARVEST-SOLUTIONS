@@ -31,6 +31,7 @@ import {
   AdminPagination,
   AdminTabs,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminAnnouncementsPage() {
@@ -403,21 +404,23 @@ export default function AdminAnnouncementsPage() {
       render: (a: any) => {
         if (a.status === 'draft') {
           return (
-            <div className="flex items-center justify-end gap-1.5">
-              <button
-                onClick={() => handleSendDraft(a.id)}
-                className="px-2.5 py-1 bg-[#1f5400] hover:bg-[#173e00] text-white text-xs font-bold rounded-none transition-colors flex items-center gap-1"
-              >
-                <Send className="w-3 h-3" />
-                <span>Send</span>
-              </button>
-              <button
-                onClick={() => handleCancelAnnouncement(a.id)}
-                className="px-2 py-1 text-xs font-medium text-red-700 bg-white border border-red-200 hover:bg-red-50"
-              >
-                Cancel
-              </button>
-            </div>
+            <AdminActionMenu
+              items={[
+                {
+                  label: 'Send Announcement',
+                  icon: <Send className="w-3.5 h-3.5" />,
+                  variant: 'success',
+                  onClick: () => handleSendDraft(a.id),
+                },
+                {
+                  label: 'Cancel Draft',
+                  icon: <i className="fa-solid fa-xmark text-xs" />,
+                  variant: 'danger',
+                  dividerBefore: true,
+                  onClick: () => handleCancelAnnouncement(a.id),
+                },
+              ]}
+            />
           );
         }
         return (

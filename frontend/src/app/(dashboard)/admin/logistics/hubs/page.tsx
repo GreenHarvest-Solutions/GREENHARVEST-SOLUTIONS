@@ -24,6 +24,7 @@ import {
   AdminTable,
   AdminEmptyState,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminLogisticsHubsPage() {
@@ -234,32 +235,35 @@ export default function AdminLogisticsHubsPage() {
       header: 'Action',
       className: 'text-right',
       accessor: (row: any) => (
-        <button
-          onClick={() => {
-            setHubModal({
-              isOpen: true,
-              hub: row,
-              name: row.name,
-              code: row.code,
-              region: row.region,
-              city: row.city,
-              address: row.address,
-              hub_type: row.hub_type,
-              cold_storage_capacity_m3: String(row.cold_storage_capacity_m3),
-              current_utilization_pct: String(row.current_utilization_pct),
-              temp_zone_min: String(row.temp_zone_min),
-              temp_zone_max: String(row.temp_zone_max),
-              manager_name: row.manager_name || '',
-              manager_phone: row.manager_phone || '',
-              is_operational: Boolean(row.is_operational),
-              isSubmitting: false,
-            });
-          }}
-          className="px-2 py-1 text-[11px] font-bold text-gray-700 bg-white hover:bg-gray-50 border border-gray-300 flex items-center gap-1 ml-auto"
-        >
-          <SlidersHorizontal className="w-3 h-3" />
-          <span>Configure</span>
-        </button>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Configure Hub',
+              icon: <SlidersHorizontal className="w-3.5 h-3.5" />,
+              variant: 'primary',
+              onClick: () => {
+                setHubModal({
+                  isOpen: true,
+                  hub: row,
+                  name: row.name,
+                  code: row.code,
+                  region: row.region,
+                  city: row.city,
+                  address: row.address,
+                  hub_type: row.hub_type,
+                  cold_storage_capacity_m3: String(row.cold_storage_capacity_m3),
+                  current_utilization_pct: String(row.current_utilization_pct),
+                  temp_zone_min: String(row.temp_zone_min),
+                  temp_zone_max: String(row.temp_zone_max),
+                  manager_name: row.manager_name || '',
+                  manager_phone: row.manager_phone || '',
+                  is_operational: Boolean(row.is_operational),
+                  isSubmitting: false,
+                });
+              },
+            },
+          ]}
+        />
       ),
     },
   ];

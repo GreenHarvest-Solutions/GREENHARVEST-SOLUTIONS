@@ -27,6 +27,7 @@ import {
   AdminTableColumn,
   AdminPagination,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminReportsPage() {
@@ -204,13 +205,16 @@ export default function AdminReportsPage() {
       header: 'Action',
       align: 'right',
       render: (j: any) => (
-        <button
-          onClick={() => triggerExport(j.report_type, j.name)}
-          className="px-3 py-1 bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 text-xs font-bold rounded-none flex items-center gap-1.5 transition-colors"
-        >
-          <Download className="w-3 h-3 text-[#1f5400]" />
-          <span>Download CSV</span>
-        </button>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Download CSV',
+              icon: <Download className="w-3.5 h-3.5" />,
+              variant: 'primary',
+              onClick: () => triggerExport(j.report_type, j.name),
+            },
+          ]}
+        />
       ),
     },
   ];

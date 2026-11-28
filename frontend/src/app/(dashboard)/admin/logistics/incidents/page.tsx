@@ -24,6 +24,7 @@ import {
   AdminPagination,
   AdminTabs,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminLogisticsIncidentsPage() {
@@ -330,36 +331,36 @@ export default function AdminLogisticsIncidentsPage() {
       align: 'right',
       render: (inc: any) => {
         const isResolved = Boolean(inc.is_resolved);
-        if (!isResolved) {
-          return (
-            <button
-              onClick={() =>
-                setResolveModal({
-                  isOpen: true,
-                  incident: inc,
-                  resolutionNotes: '',
-                  correctiveAction: 'Reefer compressor serviced and restarted',
-                  isSubmitting: false,
-                })
-              }
-              className="px-3 py-1 bg-[#1f5400] hover:bg-[#173e00] text-white text-xs font-bold rounded-none transition-colors"
-            >
-              Resolve
-            </button>
-          );
-        }
         return (
-          <button
-            onClick={() =>
-              setViewModal({
-                isOpen: true,
-                incident: inc,
-              })
-            }
-            className="px-2.5 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 transition-colors"
-          >
-            Details
-          </button>
+          <AdminActionMenu
+            items={[
+              {
+                label: 'Resolve Incident',
+                icon: <i className="fa-solid fa-check text-xs" />,
+                variant: 'success',
+                hidden: isResolved,
+                onClick: () =>
+                  setResolveModal({
+                    isOpen: true,
+                    incident: inc,
+                    resolutionNotes: '',
+                    correctiveAction: 'Reefer compressor serviced and restarted',
+                    isSubmitting: false,
+                  }),
+              },
+              {
+                label: 'View Details',
+                icon: <i className="fa-solid fa-eye text-xs" />,
+                variant: 'primary',
+                hidden: !isResolved,
+                onClick: () =>
+                  setViewModal({
+                    isOpen: true,
+                    incident: inc,
+                  }),
+              },
+            ]}
+          />
         );
       },
     },

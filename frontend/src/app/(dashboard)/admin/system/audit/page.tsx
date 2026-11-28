@@ -12,6 +12,7 @@ import {
   AdminModal,
   AdminDateRange,
   AdminTableColumn,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 interface AuditLogEntry {
@@ -163,15 +164,18 @@ export default function AdminAuditLogPage() {
     },
     {
       header: 'Actions',
-      className: 'text-right w-24',
+      className: 'text-right w-20',
       render: (log) => (
-        <button
-          type="button"
-          onClick={() => setSelectedLog(log)}
-          className="px-3 py-1.5 text-xs font-semibold text-gray-700 hover:text-gray-900 bg-white hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors shadow-2xs"
-        >
-          Inspect
-        </button>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Inspect Log',
+              icon: <i className="fa-solid fa-magnifying-glass text-xs" />,
+              variant: 'primary',
+              onClick: () => setSelectedLog(log),
+            },
+          ]}
+        />
       ),
     },
   ];

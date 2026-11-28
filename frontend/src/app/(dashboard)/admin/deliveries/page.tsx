@@ -29,6 +29,7 @@ import {
   AdminEmptyState,
   AdminTabs,
   AdminModal,
+  AdminActionMenu,
 } from '@/components/admin/ui';
 
 export default function AdminFleetDeliveriesPage() {
@@ -302,32 +303,31 @@ export default function AdminFleetDeliveriesPage() {
       header: 'Actions',
       className: 'text-right',
       accessor: (row: any) => (
-        <div className="flex items-center justify-end gap-1.5">
-          <button
-            onClick={() => handleInspectTelemetry(row.id)}
-            className="p-1.5 text-gray-600 hover:text-[#1f5400] hover:bg-emerald-50 border border-gray-200"
-            title="Inspect Sensor Telemetry"
-          >
-            <Activity className="w-3.5 h-3.5" />
-          </button>
-          {(row.status === 'in_transit' || row.status === 'temp_breach') && (
-            <button
-              onClick={() =>
+        <AdminActionMenu
+          items={[
+            {
+              label: 'Inspect Sensor Telemetry',
+              icon: <Activity className="w-3.5 h-3.5" />,
+              variant: 'primary',
+              onClick: () => handleInspectTelemetry(row.id),
+            },
+            {
+              label: 'Emergency Reroute',
+              icon: <i className="fa-solid fa-route text-xs" />,
+              variant: 'danger',
+              hidden: row.status !== 'in_transit' && row.status !== 'temp_breach',
+              dividerBefore: true,
+              onClick: () =>
                 setDiversionModal({
                   isOpen: true,
                   shipment: row,
                   diversionHub: row.nearest_cold_hub || 'Mojo Dry Port Cold Intermodal Terminal',
                   notes: '',
                   isSubmitting: false,
-                })
-              }
-              className="px-2 py-1 text-[11px] font-bold text-red-700 bg-white hover:bg-red-50 border border-red-300"
-              title="Emergency Diversion"
-            >
-              <span>Reroute</span>
-            </button>
-          )}
-        </div>
+                }),
+            },
+          ]}
+        />
       ),
     },
   ];
