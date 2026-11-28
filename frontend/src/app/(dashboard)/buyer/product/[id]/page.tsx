@@ -256,16 +256,14 @@ export default function ProductDetailPage() {
                         </Link>
                     </div>
 
-                    <div className="hidden flex-1 justify-center px-4 md:flex">
-                        <div className="relative w-full max-w-xl">
-                            <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[19px] text-[#6B7280]">search</span>
-                            <input
-                                type="text"
-                                aria-label="Search products"
-                                placeholder="Search produce, farms, and more"
-                                className="h-10 w-full rounded-none border border-[#D1D5DB] bg-white pl-10 pr-4 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#286c00] focus:outline-none focus:ring-1 focus:ring-[#286c00]"
-                            />
-                        </div>
+                    <div className="hidden flex-1 justify-end px-4 md:flex">
+                        <Link
+                            href="/buyer/dashboard"
+                            className="inline-flex items-center gap-1.5 border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-bold text-[#4B5563] transition-colors hover:border-[#286c00] hover:text-[#286c00]"
+                        >
+                            <span className="material-symbols-outlined text-[16px]">storefront</span>
+                            <span>Marketplace</span>
+                        </Link>
                     </div>
 
                     <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
@@ -397,6 +395,32 @@ export default function ProductDetailPage() {
                                         </a>
                                     </div>
 
+                                    {/* Catchy Produce Highlight Badges */}
+                                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                                        {Boolean((product as any).is_organic) && (
+                                            <span className="inline-flex items-center gap-1 bg-[#1f5400] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                                                <span className="material-symbols-outlined text-[12px]">eco</span>
+                                                Certified Organic
+                                            </span>
+                                        )}
+                                        {(product as any).grade && (
+                                            <span className="border border-[#D1D5DB] bg-gray-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#111827]">
+                                                {(product as any).grade}
+                                            </span>
+                                        )}
+                                        {(product as any).harvest_date && (
+                                            <span className="inline-flex items-center gap-1 border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-[#286c00]">
+                                                <span className="material-symbols-outlined text-[12px]">agriculture</span>
+                                                Harvested {formatDate((product as any).harvest_date)}
+                                            </span>
+                                        )}
+                                        {(product as any).shelf_life_days && (
+                                            <span className="border border-[#D1D5DB] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#4B5563]">
+                                                {(product as any).shelf_life_days}d shelf life
+                                            </span>
+                                        )}
+                                    </div>
+
                                     {/* Price accent box */}
                                     <div className="mt-4 flex items-stretch border border-[#D1D5DB] bg-white">
                                         <div className="flex w-14 shrink-0 items-center justify-center bg-[#286c00] px-2 text-[10px] font-bold uppercase tracking-wider text-white">
@@ -414,12 +438,12 @@ export default function ProductDetailPage() {
                                                 )}
                                             </div>
                                             <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-[#6B7280]">
-                                                <span>per unit</span>
+                                                <span>per {(product as any).unit || 'kg'}</span>
                                                 <span>•</span>
                                                 <span>tax excluded</span>
                                                 {hasDiscount && (
-                                                    <span className="border border-[#286c00] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#286c00]">
-                                                        Save {discountPercent}%
+                                                    <span className="border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-rose-700">
+                                                        Save {discountPercent}% (ETB {formatMoney(Number(product.price) - displayPrice)})
                                                     </span>
                                                 )}
                                             </div>
@@ -455,10 +479,30 @@ export default function ProductDetailPage() {
                                         </div>
 
                                         <div className="bg-white p-3">
-                                            <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#6B7280]">Listed</p>
-                                            <p className="mt-1 text-xs font-bold leading-tight text-[#111827] tabular-nums">{formatDate(product.created_at)}</p>
-                                            <p className="mt-0.5 text-[10px] text-[#6B7280]">On GreenHarvest</p>
+                                            <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#6B7280]">Min Order &amp; Unit</p>
+                                            <p className="mt-1 text-xs font-bold leading-tight text-[#111827] tabular-nums">
+                                                {(product as any).min_order_quantity || 1} {(product as any).unit || 'kg'}
+                                            </p>
+                                            <p className="mt-0.5 text-[10px] text-[#6B7280]">Listed {formatDate(product.created_at)}</p>
                                         </div>
+                                    </div>
+
+                                    {/* Fulfillment Options Strip */}
+                                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] mr-1">Delivery:</span>
+                                        {(product as any).pickup_available !== false && (
+                                            <span className="border border-[#D1D5DB] bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-[#111827]">
+                                                Farm Gate Pickup
+                                            </span>
+                                        )}
+                                        {(product as any).farmer_delivery_available && (
+                                            <span className="border border-[#D1D5DB] bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-[#111827]">
+                                                Farmer Direct
+                                            </span>
+                                        )}
+                                        <span className="border border-[#D1D5DB] bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-[#111827]">
+                                            GreenHarvest Courier
+                                        </span>
                                     </div>
 
                                     <div className="flex-1" aria-hidden="true"></div>
