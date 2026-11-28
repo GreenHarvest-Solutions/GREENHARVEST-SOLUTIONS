@@ -530,19 +530,18 @@ export default function BuyerDashboard() {
           </Link>
 
           {/* Right Account & Cart Controls */}
-          <div className="flex items-center gap-2 md:gap-3 shrink-0">
+          <div className="flex items-center gap-3 md:gap-5 shrink-0">
             {/* Cart Button */}
             <button
               type="button"
               onClick={toggleCart}
-              className="relative h-9 px-3 border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer"
+              className="relative p-1.5 text-gray-700 hover:text-[#1f5400] flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px] text-[#1f5400]">
+              <span className="material-symbols-outlined text-[22px]">
                 shopping_cart
               </span>
-              <span className="hidden sm:inline">Cart</span>
               {cart.length > 0 && (
-                <span className="px-1.5 py-0.5 bg-[#1f5400] text-white text-[10px] font-bold tabular-nums">
+                <span className="absolute -top-0.5 -right-1 w-4 h-4 bg-[#1f5400] text-white text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
                   {cart.length}
                 </span>
               )}
@@ -553,12 +552,12 @@ export default function BuyerDashboard() {
               <button
                 type="button"
                 onClick={() => setIsNotifOpen((v) => !v)}
-                className="relative h-9 w-9 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 flex items-center justify-center transition-colors cursor-pointer"
+                className="relative p-1.5 text-gray-700 hover:text-[#1f5400] flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Notifications"
               >
-                <span className="material-symbols-outlined text-[18px]">notifications</span>
+                <span className="material-symbols-outlined text-[22px]">notifications</span>
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">
+                  <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
                     {unreadCount}
                   </span>
                 )}
@@ -597,9 +596,9 @@ export default function BuyerDashboard() {
               <button
                 type="button"
                 onClick={() => setIsProfileOpen((v) => !v)}
-                className="h-9 px-2.5 border border-gray-300 bg-white hover:bg-gray-50 flex items-center gap-2 transition-colors cursor-pointer"
+                className="flex items-center gap-2 py-1 text-gray-800 hover:text-[#1f5400] transition-colors cursor-pointer"
               >
-                <div className="w-6 h-6 bg-[#1f5400] text-white flex items-center justify-center font-bold text-[10px] uppercase">
+                <div className="w-8 h-8 rounded-full bg-[#1f5400] text-white flex items-center justify-center font-bold text-xs uppercase">
                   {user?.name?.substring(0, 2) || 'GH'}
                 </div>
                 <div className="hidden lg:block text-left leading-tight">
