@@ -95,9 +95,14 @@ export function AdminTable<T>({
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200">
-          {data.map((row, rowIdx) => {
-            const key = getKey ? getKey(row, rowIdx) : rowIdx;
-            return (
+          {(() => {
+            const seenKeys = new Map<string | number, number>();
+            return data.map((row, rowIdx) => {
+              const rawKey = getKey ? getKey(row, rowIdx) : rowIdx;
+              const seenCount = seenKeys.get(rawKey) || 0;
+              seenKeys.set(rawKey, seenCount + 1);
+              const key = seenCount > 0 ? `${rawKey}__${seenCount}` : rawKey;
+              return (
               <tr
                 key={key}
                 onClick={() => onRowClick && onRowClick(row)}
@@ -130,7 +135,8 @@ export function AdminTable<T>({
                 })}
               </tr>
             );
-          })}
+          });
+          })()}
         </tbody>
       </table>
     </div>
