@@ -7,7 +7,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/contexts/CartContext';
 
-type SortOption = 'newest' | 'price_asc' | 'price_desc' | 'name_asc';
+type SortOption = 'newest' | 'price_asc' | 'price_desc' | 'discount_desc' | 'name_asc';
+type SearchScope = 'all' | 'name' | 'farmer' | 'location';
+
+const isRecentHarvest = (harvestDate?: string) => {
+  if (!harvestDate) return false;
+  const diffDays = (Date.now() - new Date(harvestDate).getTime()) / (1000 * 60 * 60 * 24);
+  return diffDays >= -1 && diffDays <= 7;
+};
 
 export default function BuyerDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -16,19 +23,24 @@ export default function BuyerDashboard() {
   const [notifications, setNotifications] = useState<any[]>([]);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [showAdvancedPanel, setShowAdvancedPanel] = useState(false);
   const [loading, setLoading] = useState(true);
   const [addedId, setAddedId] = useState<number | null>(null);
   const router = useRouter();
   const { cart, toggleCart, addToCart } = useCart();
 
-  // Filter & view states
+  // Search & Filter states
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchScope, setSearchScope] = useState<SearchScope>('all');
+  const [minPriceInput, setMinPriceInput] = useState('');
   const [priceLimit, setPriceLimit] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [organicOnly, setOrganicOnly] = useState(false);
+  const [discountedOnly, setDiscountedOnly] = useState(false);
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [pickupOnly, setPickupOnly] = useState(false);
+  const [farmerDeliveryOnly, setFarmerDeliveryOnly] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
@@ -73,8 +85,7 @@ export default function BuyerDashboard() {
         api.getNotifications().catch(() => ({ notifications: [] })),
         api.getCategories().catch(() => ({ categories: [] })),
       ]);
-      const loadedProducts = productsRes.products || [];
-      setProducts(loadedProducts);
+      setProducts(productsRes.products || []);
       setUser(userRes.user || null);
       setNotifications(notifRes.notifications || []);
       setCategories(catRes.categories || []);
@@ -97,32 +108,74 @@ export default function BuyerDashboard() {
 
   const effectivePriceLimit = priceLimit !== null ? Math.min(priceLimit, maxPrice) : maxPrice;
 
+  const getEffectivePrice = (p: any) => {
+    const hasDisc =
+      p.discount_price &&
+      Number(p.discount_price) > 0 &&
+      Number(p.discount_price) < Number(p.price);
+    return hasDisc ? Number(p.discount_price) : Number(p.price || 0);
+  };
+
+  const getDiscountPct = (p: any) => {
+    if (
+      !p.discount_price ||
+      Number(p.discount_price) <= 0 ||
+      Number(p.discount_price) >= Number(p.price)
+    ) {
+      return 0;
+    }
+    return Math.round((1 - Number(p.discount_price) / Number(p.price)) * 100);
+  };
+
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const minP = minPriceInput !== '' ? Number(minPriceInput) : 0;
+
     const list = products.filter((p: any) => {
-      const matchSearch =
-        !q ||
-        (p.name?.toLowerCase() || '').includes(q) ||
-        (p.category_name?.toLowerCase() || '').includes(q) ||
-        (p.farmer_name?.toLowerCase() || '').includes(q) ||
-        (p.farm_location?.toLowerCase() || '').includes(q);
-      const matchPrice = (Number(p.price) || 0) <= effectivePriceLimit;
-      const matchCategory = selectedCategory
-        ? p.category_id?.toString() === selectedCategory ||
+      if (q) {
+        const nameMatch = (p.name?.toLowerCase() || '').includes(q);
+        const catMatch = (p.category_name?.toLowerCase() || '').includes(q);
+        const farmerMatch = (p.farmer_name?.toLowerCase() || '').includes(q);
+        const locMatch = (p.farm_location?.toLowerCase() || '').includes(q);
+        const descMatch = (p.description?.toLowerCase() || '').includes(q);
+
+        if (searchScope === 'name' && !nameMatch && !catMatch) return false;
+        if (searchScope === 'farmer' && !farmerMatch) return false;
+        if (searchScope === 'location' && !locMatch) return false;
+        if (searchScope === 'all' && !nameMatch && !catMatch && !farmerMatch && !locMatch && !descMatch) {
+          return false;
+        }
+      }
+
+      const effPrice = getEffectivePrice(p);
+      if (effPrice > effectivePriceLimit) return false;
+      if (!isNaN(minP) && minP > 0 && effPrice < minP) return false;
+
+      if (selectedCategory) {
+        const matchesCat =
+          p.category_id?.toString() === selectedCategory ||
           p.category?.name === selectedCategory ||
-          p.category_name === selectedCategory
-        : true;
-      const matchOrganic = organicOnly ? Boolean(p.is_organic) : true;
-      const matchStock = inStockOnly ? Number(p.stock || 0) > 0 : true;
-      return matchSearch && matchPrice && matchCategory && matchOrganic && matchStock;
+          p.category_name === selectedCategory;
+        if (!matchesCat) return false;
+      }
+
+      if (organicOnly && !p.is_organic) return false;
+      if (discountedOnly && getDiscountPct(p) === 0) return false;
+      if (inStockOnly && Number(p.stock || 0) <= 0) return false;
+      if (pickupOnly && p.pickup_available === false) return false;
+      if (farmerDeliveryOnly && !p.farmer_delivery_available) return false;
+
+      return true;
     });
 
     return [...list].sort((a: any, b: any) => {
       switch (sortBy) {
         case 'price_asc':
-          return Number(a.price || 0) - Number(b.price || 0);
+          return getEffectivePrice(a) - getEffectivePrice(b);
         case 'price_desc':
-          return Number(b.price || 0) - Number(a.price || 0);
+          return getEffectivePrice(b) - getEffectivePrice(a);
+        case 'discount_desc':
+          return getDiscountPct(b) - getDiscountPct(a);
         case 'name_asc':
           return String(a.name || '').localeCompare(String(b.name || ''));
         case 'newest':
@@ -130,24 +183,47 @@ export default function BuyerDashboard() {
           return Number(b.id || 0) - Number(a.id || 0);
       }
     });
-  }, [products, searchQuery, effectivePriceLimit, selectedCategory, organicOnly, inStockOnly, sortBy]);
+  }, [
+    products,
+    searchQuery,
+    searchScope,
+    minPriceInput,
+    effectivePriceLimit,
+    selectedCategory,
+    organicOnly,
+    discountedOnly,
+    inStockOnly,
+    pickupOnly,
+    farmerDeliveryOnly,
+    sortBy,
+  ]);
 
   const unreadCount = notifications.filter((n) => n.status === 'unread' || !n.is_read).length;
 
   const hasActiveFilters =
     searchQuery.trim() !== '' ||
+    searchScope !== 'all' ||
+    minPriceInput !== '' ||
     selectedCategory !== null ||
     effectivePriceLimit < maxPrice ||
     organicOnly ||
+    discountedOnly ||
     inStockOnly ||
+    pickupOnly ||
+    farmerDeliveryOnly ||
     sortBy !== 'newest';
 
   const resetFilters = () => {
     setSearchQuery('');
+    setSearchScope('all');
+    setMinPriceInput('');
     setSelectedCategory(null);
     setPriceLimit(null);
     setOrganicOnly(false);
+    setDiscountedOnly(false);
     setInStockOnly(false);
+    setPickupOnly(false);
+    setFarmerDeliveryOnly(false);
     setSortBy('newest');
   };
 
@@ -169,6 +245,11 @@ export default function BuyerDashboard() {
     );
     return found ? found.category_name || found.name : selectedCategory;
   }, [categories, selectedCategory]);
+
+  const discountedCount = useMemo(
+    () => products.filter((p) => getDiscountPct(p) > 0).length,
+    [products]
+  );
 
   const filterSidebarContent = (
     <div className="bg-white border border-gray-300 divide-y divide-gray-200">
@@ -255,12 +336,12 @@ export default function BuyerDashboard() {
         </div>
       </div>
 
-      {/* Price Ceiling Filter */}
+      {/* Price Range Filter */}
       <div className="p-4">
         <div className="flex items-center justify-between mb-3">
-          <h5 className="font-bold text-gray-800 text-xs uppercase tracking-wider">Max Price</h5>
+          <h5 className="font-bold text-gray-800 text-xs uppercase tracking-wider">Price Range</h5>
           <span className="text-xs font-bold text-[#1f5400] tabular-nums">
-            ETB {effectivePriceLimit.toLocaleString()}
+            ≤ ETB {effectivePriceLimit.toLocaleString()}
           </span>
         </div>
 
@@ -280,31 +361,45 @@ export default function BuyerDashboard() {
 
         <div className="grid grid-cols-2 gap-2">
           <div className="bg-gray-50 border border-gray-200 px-2.5 py-1.5">
-            <span className="text-[10px] text-gray-400 uppercase block">Min</span>
-            <p className="text-xs font-bold text-gray-700 tabular-nums">ETB 0</p>
+            <label className="text-[10px] text-gray-400 uppercase block">Min (ETB)</label>
+            <input
+              type="number"
+              min="0"
+              placeholder="0"
+              value={minPriceInput}
+              onChange={(e) => setMinPriceInput(e.target.value)}
+              className="w-full bg-transparent text-xs font-bold text-gray-800 focus:outline-none tabular-nums"
+            />
           </div>
           <div className="bg-gray-50 border border-gray-200 px-2.5 py-1.5">
-            <span className="text-[10px] text-gray-400 uppercase block">Ceiling</span>
+            <span className="text-[10px] text-gray-400 uppercase block">Max (ETB)</span>
             <p className="text-xs font-bold text-[#1f5400] tabular-nums">
-              ETB {effectivePriceLimit.toLocaleString()}
+              {effectivePriceLimit.toLocaleString()}
             </p>
           </div>
         </div>
       </div>
 
-      {/* Quality & Availability */}
+      {/* Deals & Quality */}
       <div className="p-4 space-y-2.5">
         <h5 className="font-bold text-gray-800 text-xs uppercase tracking-wider mb-2">
-          Attributes
+          Deals &amp; Quality
         </h5>
-        <label className="flex items-center gap-2.5 cursor-pointer py-0.5">
-          <input
-            type="checkbox"
-            checked={inStockOnly}
-            onChange={(e) => setInStockOnly(e.target.checked)}
-            className="w-3.5 h-3.5 accent-[#1f5400]"
-          />
-          <span className="text-xs font-medium text-gray-700">In Stock Only</span>
+        <label className="flex items-center justify-between cursor-pointer py-0.5">
+          <span className="flex items-center gap-2.5">
+            <input
+              type="checkbox"
+              checked={discountedOnly}
+              onChange={(e) => setDiscountedOnly(e.target.checked)}
+              className="w-3.5 h-3.5 accent-[#1f5400]"
+            />
+            <span className="text-xs font-medium text-gray-700">On Sale / Discounted</span>
+          </span>
+          {discountedCount > 0 && (
+            <span className="text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 px-1.5 py-0.5 tabular-nums">
+              {discountedCount}
+            </span>
+          )}
         </label>
         <label className="flex items-center gap-2.5 cursor-pointer py-0.5">
           <input
@@ -315,15 +410,49 @@ export default function BuyerDashboard() {
           />
           <span className="text-xs font-medium text-gray-700">Certified Organic</span>
         </label>
+        <label className="flex items-center gap-2.5 cursor-pointer py-0.5">
+          <input
+            type="checkbox"
+            checked={inStockOnly}
+            onChange={(e) => setInStockOnly(e.target.checked)}
+            className="w-3.5 h-3.5 accent-[#1f5400]"
+          />
+          <span className="text-xs font-medium text-gray-700">In Stock Only</span>
+        </label>
+      </div>
+
+      {/* Delivery Capabilities */}
+      <div className="p-4 space-y-2.5">
+        <h5 className="font-bold text-gray-800 text-xs uppercase tracking-wider mb-2">
+          Fulfillment
+        </h5>
+        <label className="flex items-center gap-2.5 cursor-pointer py-0.5">
+          <input
+            type="checkbox"
+            checked={pickupOnly}
+            onChange={(e) => setPickupOnly(e.target.checked)}
+            className="w-3.5 h-3.5 accent-[#1f5400]"
+          />
+          <span className="text-xs font-medium text-gray-700">Farm Gate Pickup</span>
+        </label>
+        <label className="flex items-center gap-2.5 cursor-pointer py-0.5">
+          <input
+            type="checkbox"
+            checked={farmerDeliveryOnly}
+            onChange={(e) => setFarmerDeliveryOnly(e.target.checked)}
+            className="w-3.5 h-3.5 accent-[#1f5400]"
+          />
+          <span className="text-xs font-medium text-gray-700">Farmer Direct Delivery</span>
+        </label>
       </div>
     </div>
   );
 
   return (
     <div className="min-h-screen bg-white flex flex-col text-gray-900">
-      {/* ════════════════ STICKY TOP HEADER BAR ════════════════ */}
+      {/* ════════════════ CLEAN TOP HEADER BAR (NO SEARCH INPUT) ════════════════ */}
       <header className="bg-white border-b border-gray-300 sticky top-0 z-40">
-        <div className="h-16 px-4 md:px-8 flex items-center justify-between gap-4 max-w-[1480px] mx-auto">
+        <div className="h-16 pl-3 pr-4 md:pl-4 md:pr-8 flex items-center justify-between gap-4 w-full">
           {/* Logo */}
           <Link
             href="/"
@@ -333,42 +462,8 @@ export default function BuyerDashboard() {
             <span className="tracking-wider uppercase text-sm font-extrabold">GreenHarvest</span>
           </Link>
 
-          {/* Search Bar (Desktop) */}
-          <div className="hidden md:flex flex-1 max-w-2xl relative">
-            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-[20px]">
-              search
-            </span>
-            <input
-              type="text"
-              placeholder="Search fresh produce, crops, farms, or regions..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-10 pl-11 pr-9 bg-white border border-gray-300 focus:outline-none focus:border-[#1f5400] transition-colors text-xs font-medium text-gray-900 placeholder-gray-400"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 cursor-pointer"
-                aria-label="Clear search"
-              >
-                <span className="material-symbols-outlined text-[18px]">close</span>
-              </button>
-            )}
-          </div>
-
-          {/* Quick Nav & Account Controls */}
+          {/* Right Account & Cart Controls */}
           <div className="flex items-center gap-2 md:gap-3 shrink-0">
-            {/* Mobile Search Toggle */}
-            <button
-              type="button"
-              onClick={() => setShowMobileSearch((v) => !v)}
-              className="md:hidden p-2 border border-gray-300 text-gray-700 hover:bg-gray-50 cursor-pointer"
-              aria-label="Toggle search"
-            >
-              <span className="material-symbols-outlined text-[20px]">search</span>
-            </button>
-
             {/* Cart Button */}
             <button
               type="button"
@@ -519,32 +614,214 @@ export default function BuyerDashboard() {
             </div>
           </div>
         </div>
-
-        {/* Mobile Search Bar */}
-        {showMobileSearch && (
-          <div className="md:hidden px-4 pb-3 border-t border-gray-200 pt-3 bg-white">
-            <div className="relative">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[18px]">
-                search
-              </span>
-              <input
-                type="text"
-                placeholder="Search fresh produce..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-10 pl-9 pr-3 bg-white border border-gray-300 focus:outline-none focus:border-[#1f5400] text-xs"
-              />
-            </div>
-          </div>
-        )}
       </header>
 
       {/* ════════════════ MAIN MARKETPLACE WORKBENCH ════════════════ */}
       <main className="flex-1 w-full pl-3 pr-4 md:pl-4 md:pr-8 py-6 flex flex-col gap-5">
-        {/* Top Breadcrumb + Title + Quick Action Strip */}
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-200 pb-4">
+        {/* ADVANCED SEARCH BAR WORKBENCH */}
+        <div className="bg-white border border-gray-300 p-4 space-y-3">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
+            {/* Search Scope Selector */}
+            <select
+              value={searchScope}
+              onChange={(e) => setSearchScope(e.target.value as SearchScope)}
+              aria-label="Search scope"
+              className="h-11 bg-gray-50 border border-gray-300 px-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-[#1f5400] shrink-0"
+            >
+              <option value="all">Search: All Fields</option>
+              <option value="name">Produce &amp; Category</option>
+              <option value="farmer">Farm / Seller</option>
+              <option value="location">Region / Origin</option>
+            </select>
+
+            {/* Main Search Input */}
+            <div className="flex-1 relative flex items-center border border-gray-300 focus-within:border-[#1f5400] bg-white h-11 px-3.5 gap-2.5 transition-colors">
+              <span className="material-symbols-outlined text-gray-400 text-[20px] shrink-0">
+                search
+              </span>
+              <input
+                type="text"
+                placeholder={
+                  searchScope === 'farmer'
+                    ? 'Search by farm or producer name...'
+                    : searchScope === 'location'
+                    ? 'Search by Ethiopian region, city, or woreda (e.g., Debre Birhan, Oromia)...'
+                    : 'Search fresh produce, crops, farms, or origin...'
+                }
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full h-full bg-transparent text-sm font-medium text-gray-900 placeholder-gray-400 focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-gray-400 hover:text-gray-700 cursor-pointer shrink-0"
+                  aria-label="Clear search"
+                >
+                  <span className="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              )}
+            </div>
+
+            {/* Advanced Options Toggle */}
+            <button
+              type="button"
+              onClick={() => setShowAdvancedPanel((v) => !v)}
+              className={`h-11 px-4 border text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 ${
+                showAdvancedPanel
+                  ? 'bg-[#1f5400] text-white border-[#1f5400]'
+                  : 'bg-white hover:bg-gray-50 text-gray-800 border-gray-300'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[18px]">manage_search</span>
+              <span>Advanced</span>
+            </button>
+          </div>
+
+          {/* Quick Catchy Filter Pills */}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mr-1">
+              Quick Filter:
+            </span>
+            <button
+              type="button"
+              onClick={() => setDiscountedOnly((v) => !v)}
+              className={`px-2.5 py-1 text-xs font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                discountedOnly
+                  ? 'bg-rose-600 text-white border-rose-600'
+                  : 'bg-white hover:bg-rose-50 text-rose-700 border-rose-200'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[14px]">local_offer</span>
+              <span>Deals &amp; Discounts {discountedCount > 0 ? `(${discountedCount})` : ''}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrganicOnly((v) => !v)}
+              className={`px-2.5 py-1 text-xs font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                organicOnly
+                  ? 'bg-[#1f5400] text-white border-[#1f5400]'
+                  : 'bg-white hover:bg-emerald-50 text-emerald-800 border-emerald-200'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[14px]">eco</span>
+              <span>Certified Organic</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPickupOnly((v) => !v)}
+              className={`px-2.5 py-1 text-xs font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                pickupOnly
+                  ? 'bg-[#1f5400] text-white border-[#1f5400]'
+                  : 'bg-white hover:bg-gray-50 text-gray-700 border-gray-300'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[14px]">storefront</span>
+              <span>Farm Pickup</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setFarmerDeliveryOnly((v) => !v)}
+              className={`px-2.5 py-1 text-xs font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                farmerDeliveryOnly
+                  ? 'bg-[#1f5400] text-white border-[#1f5400]'
+                  : 'bg-white hover:bg-gray-50 text-gray-700 border-gray-300'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[14px]">local_shipping</span>
+              <span>Farmer Direct</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setInStockOnly((v) => !v)}
+              className={`px-2.5 py-1 text-xs font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                inStockOnly
+                  ? 'bg-[#1f5400] text-white border-[#1f5400]'
+                  : 'bg-white hover:bg-gray-50 text-gray-700 border-gray-300'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[14px]">check_circle</span>
+              <span>In Stock</span>
+            </button>
+          </div>
+
+          {/* Expandable Advanced Panel */}
+          {showAdvancedPanel && (
+            <div className="pt-3 border-t border-gray-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
+                  Category
+                </label>
+                <select
+                  value={selectedCategory || ''}
+                  onChange={(e) => setSelectedCategory(e.target.value || null)}
+                  className="w-full h-9 bg-white border border-gray-300 px-2.5 text-xs font-medium text-gray-800 focus:outline-none focus:border-[#1f5400]"
+                >
+                  <option value="">All Categories</option>
+                  {categories.map((c) => {
+                    const val =
+                      c.id?.toString() || c.category_id?.toString() || c.category_name || c.name;
+                    return (
+                      <option key={val} value={val}>
+                        {c.category_name || c.name}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
+                  Min Price (ETB)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="0"
+                  value={minPriceInput}
+                  onChange={(e) => setMinPriceInput(e.target.value)}
+                  className="w-full h-9 bg-white border border-gray-300 px-2.5 text-xs font-medium text-gray-800 focus:outline-none focus:border-[#1f5400]"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
+                  Max Price (ETB)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  placeholder={String(maxPrice)}
+                  value={priceLimit !== null ? String(priceLimit) : ''}
+                  onChange={(e) =>
+                    setPriceLimit(e.target.value !== '' ? Number(e.target.value) : null)
+                  }
+                  className="w-full h-9 bg-white border border-gray-300 px-2.5 text-xs font-medium text-gray-800 focus:outline-none focus:border-[#1f5400]"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-500 mb-1">
+                  Sort Order
+                </label>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  className="w-full h-9 bg-white border border-gray-300 px-2.5 text-xs font-medium text-gray-800 focus:outline-none focus:border-[#1f5400]"
+                >
+                  <option value="newest">Newest Harvest</option>
+                  <option value="discount_desc">Biggest Discount</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="name_asc">Name: A to Z</option>
+                </select>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Title + Result Count + Sort & View Switcher */}
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-200 pb-3">
           <div>
-            <div className="flex items-center gap-1.5 text-[11px] text-gray-500 mb-1.5 font-medium">
+            <div className="flex items-center gap-1.5 text-[11px] text-gray-500 mb-1 font-medium">
               <Link href="/" className="hover:text-[#1f5400]">
                 Home
               </Link>
@@ -558,14 +835,15 @@ export default function BuyerDashboard() {
               )}
             </div>
             <div className="flex items-center gap-3">
-              <h1 className="text-lg md:text-xl font-bold text-gray-900 uppercase tracking-wider">
+              <h1 className="text-base md:text-lg font-bold text-gray-900 uppercase tracking-wider">
                 Fresh Produce Marketplace
               </h1>
-              
+              <span className="text-xs font-semibold text-gray-600 bg-gray-50 border border-gray-300 px-2 py-0.5 tabular-nums">
+                {filteredProducts.length} {filteredProducts.length === 1 ? 'listing' : 'listings'}
+              </span>
             </div>
           </div>
 
-          {/* Sort + View Controls */}
           <div className="flex items-center gap-2.5 flex-wrap">
             <button
               type="button"
@@ -586,6 +864,7 @@ export default function BuyerDashboard() {
                 className="h-9 bg-white border border-gray-300 px-2.5 text-xs font-semibold text-gray-800 focus:outline-none focus:border-[#1f5400]"
               >
                 <option value="newest">Newest Harvest</option>
+                <option value="discount_desc">Biggest Discount</option>
                 <option value="price_asc">Price: Low to High</option>
                 <option value="price_desc">Price: High to Low</option>
                 <option value="name_asc">Name: A to Z</option>
@@ -629,7 +908,7 @@ export default function BuyerDashboard() {
             </span>
             {searchQuery.trim() && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-50 border border-gray-300 text-gray-800 font-medium">
-                Search: &ldquo;{searchQuery.trim()}&rdquo;
+                {searchScope !== 'all' ? `${searchScope}: ` : ''}&ldquo;{searchQuery.trim()}&rdquo;
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
@@ -641,7 +920,7 @@ export default function BuyerDashboard() {
             )}
             {selectedCategoryLabel && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-50 border border-gray-300 text-gray-800 font-medium">
-                Category: {selectedCategoryLabel}
+                {selectedCategoryLabel}
                 <button
                   type="button"
                   onClick={() => setSelectedCategory(null)}
@@ -651,37 +930,13 @@ export default function BuyerDashboard() {
                 </button>
               </span>
             )}
-            {effectivePriceLimit < maxPrice && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-50 border border-gray-300 text-gray-800 font-medium">
-                Max ETB {effectivePriceLimit.toLocaleString()}
+            {discountedOnly && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 border border-rose-200 text-rose-700 font-medium">
+                On Sale
                 <button
                   type="button"
-                  onClick={() => setPriceLimit(null)}
-                  className="text-gray-400 hover:text-gray-700 cursor-pointer"
-                >
-                  ×
-                </button>
-              </span>
-            )}
-            {organicOnly && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">
-                Certified Organic
-                <button
-                  type="button"
-                  onClick={() => setOrganicOnly(false)}
-                  className="text-emerald-600 hover:text-emerald-900 cursor-pointer"
-                >
-                  ×
-                </button>
-              </span>
-            )}
-            {inStockOnly && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-gray-50 border border-gray-300 text-gray-800 font-medium">
-                In Stock Only
-                <button
-                  type="button"
-                  onClick={() => setInStockOnly(false)}
-                  className="text-gray-400 hover:text-gray-700 cursor-pointer"
+                  onClick={() => setDiscountedOnly(false)}
+                  className="text-rose-500 hover:text-rose-900 cursor-pointer"
                 >
                   ×
                 </button>
@@ -692,7 +947,7 @@ export default function BuyerDashboard() {
               onClick={resetFilters}
               className="text-xs font-bold text-[#1f5400] hover:underline ml-1 cursor-pointer"
             >
-              Clear all
+              Reset all
             </button>
           </div>
         )}
@@ -709,7 +964,7 @@ export default function BuyerDashboard() {
           {/* Product Grid / List Area */}
           <section className="flex-1 min-w-0" id="products-section">
             {loading ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
                 {Array.from({ length: 8 }).map((_, idx) => (
                   <div
                     key={idx}
@@ -729,7 +984,7 @@ export default function BuyerDashboard() {
                 </span>
                 <p className="text-sm font-bold text-gray-800">No matching produce found</p>
                 <p className="text-xs text-gray-500 mt-1">
-                  Try adjusting your search query, category, or price ceiling.
+                  Try adjusting your search query, category, or filters.
                 </p>
                 {hasActiveFilters && (
                   <button
@@ -748,6 +1003,9 @@ export default function BuyerDashboard() {
                   const isOut = stockNum <= 0;
                   const isLow = stockNum > 0 && stockNum <= 12;
                   const isAdded = addedId === product.id;
+                  const discountPct = getDiscountPct(product);
+                  const effPrice = getEffectivePrice(product);
+                  const freshHarvest = isRecentHarvest(product.harvest_date);
 
                   return (
                     <div
@@ -755,7 +1013,12 @@ export default function BuyerDashboard() {
                       onClick={() => router.push(`/buyer/product/${product.id}`)}
                       className="group flex flex-wrap sm:flex-nowrap items-center gap-4 p-4 hover:bg-gray-50/80 transition-colors cursor-pointer"
                     >
-                      <div className="w-20 h-20 border border-gray-200 bg-gray-50 shrink-0 overflow-hidden">
+                      <div className="w-24 h-24 border border-gray-200 bg-gray-50 shrink-0 overflow-hidden relative">
+                        {discountPct > 0 && (
+                          <span className="absolute top-1 left-1 z-10 bg-rose-600 text-white text-[9px] font-extrabold px-1.5 py-0.5 uppercase tracking-wider">
+                            -{discountPct}%
+                          </span>
+                        )}
                         {product.image_url ? (
                           <img
                             src={product.image_url}
@@ -770,7 +1033,7 @@ export default function BuyerDashboard() {
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-0.5">
+                        <div className="flex items-center gap-1.5 flex-wrap mb-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
                             {product.category_name || 'Produce'}
                           </span>
@@ -779,9 +1042,19 @@ export default function BuyerDashboard() {
                               Organic
                             </span>
                           )}
-                          {product.grade && (
-                            <span className="text-[10px] font-semibold text-gray-600 bg-gray-100 px-1.5 py-0.5">
-                              {product.grade}
+                          {freshHarvest && (
+                            <span className="text-[10px] font-bold text-[#1f5400] bg-emerald-50 border border-emerald-200 px-1.5 py-0.5">
+                              Fresh Harvest
+                            </span>
+                          )}
+                          {product.pickup_available !== false && (
+                            <span className="text-[10px] font-medium text-gray-600 bg-gray-50 border border-gray-200 px-1.5 py-0.5">
+                              Pickup
+                            </span>
+                          )}
+                          {product.farmer_delivery_available && (
+                            <span className="text-[10px] font-medium text-gray-600 bg-gray-50 border border-gray-200 px-1.5 py-0.5">
+                              Farmer Direct
                             </span>
                           )}
                         </div>
@@ -789,19 +1062,29 @@ export default function BuyerDashboard() {
                           {product.name}
                         </h3>
                         <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">
-                          {product.farmer_name ? `${product.farmer_name} · ` : ''}
-                          {product.farm_location || product.description || 'Verified Farm Origin'}
+                          {product.farmer_name || 'Partner Farm'}
+                          {product.farm_location ? ` · ${product.farm_location}` : ''}
+                          {product.min_order_quantity > 1
+                            ? ` · Min ${product.min_order_quantity} ${product.unit || 'kg'}`
+                            : ''}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-4 shrink-0 ml-auto">
                         <div className="text-right">
-                          <p className="text-sm font-bold text-[#1f5400] tabular-nums">
-                            ETB {Number(product.price).toFixed(2)}
-                            <span className="text-[11px] font-medium text-gray-400">
-                              /{product.unit || 'kg'}
-                            </span>
-                          </p>
+                          <div className="flex items-baseline justify-end gap-1.5">
+                            <p className="text-sm font-bold text-[#1f5400] tabular-nums">
+                              ETB {effPrice.toFixed(2)}
+                              <span className="text-[11px] font-medium text-gray-400">
+                                /{product.unit || 'kg'}
+                              </span>
+                            </p>
+                            {discountPct > 0 && (
+                              <span className="text-[11px] text-gray-400 line-through tabular-nums">
+                                ETB {Number(product.price).toFixed(2)}
+                              </span>
+                            )}
+                          </div>
                           <span
                             className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
                               isOut
@@ -819,8 +1102,8 @@ export default function BuyerDashboard() {
                             {isOut
                               ? 'Out of stock'
                               : isLow
-                              ? `${stockNum} left`
-                              : `${stockNum} in stock`}
+                              ? `${stockNum} ${product.unit || 'kg'} left`
+                              : `${stockNum} ${product.unit || 'kg'} in stock`}
                           </span>
                         </div>
 
@@ -848,6 +1131,10 @@ export default function BuyerDashboard() {
                   const isOut = stockNum <= 0;
                   const isLow = stockNum > 0 && stockNum <= 12;
                   const isAdded = addedId === product.id;
+                  const discountPct = getDiscountPct(product);
+                  const effPrice = getEffectivePrice(product);
+                  const savings = Number(product.price || 0) - effPrice;
+                  const freshHarvest = isRecentHarvest(product.harvest_date);
 
                   return (
                     <div
@@ -855,20 +1142,30 @@ export default function BuyerDashboard() {
                       onClick={() => router.push(`/buyer/product/${product.id}`)}
                       className="group bg-white border border-gray-300 hover:border-[#1f5400] flex flex-col transition-colors cursor-pointer"
                     >
-                      {/* Image Container */}
+                      {/* Image Container with Catchy Badges */}
                       <div className="w-full aspect-[4/3] bg-gray-50 overflow-hidden relative border-b border-gray-200">
-                        <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5">
+                        <div className="absolute top-2.5 left-2.5 z-10 flex flex-wrap items-center gap-1">
+                          {discountPct > 0 && (
+                            <span className="bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 uppercase tracking-wider shadow-xs">
+                              Save {discountPct}%
+                            </span>
+                          )}
                           {product.is_organic && (
                             <span className="bg-[#1f5400] text-white text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
                               Organic
                             </span>
                           )}
-                          {product.grade && (
-                            <span className="bg-white/95 text-gray-800 border border-gray-300 text-[10px] font-bold px-1.5 py-0.5">
-                              {product.grade}
+                          {freshHarvest && (
+                            <span className="bg-white/95 text-[#1f5400] border border-[#1f5400]/30 text-[10px] font-bold px-1.5 py-0.5 uppercase tracking-wider">
+                              Fresh Harvest
                             </span>
                           )}
                         </div>
+                        {product.grade && (
+                          <span className="absolute top-2.5 right-2.5 z-10 bg-white/95 text-gray-800 border border-gray-300 text-[10px] font-bold px-1.5 py-0.5">
+                            {product.grade}
+                          </span>
+                        )}
                         {product.image_url ? (
                           <img
                             src={product.image_url}
@@ -884,30 +1181,81 @@ export default function BuyerDashboard() {
 
                       {/* Details */}
                       <div className="p-3.5 flex-1 flex flex-col">
-                        <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1 truncate">
-                          {product.category_name || product.farmer_name || 'Verified Produce'}
-                        </p>
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <p className="text-[10px] text-gray-500 font-bold uppercase tracking-wider truncate">
+                            {product.category_name || 'Fresh Produce'}
+                          </p>
+                          {product.shelf_life_days && (
+                            <span className="text-[10px] text-gray-500 font-medium shrink-0">
+                              {product.shelf_life_days}d shelf
+                            </span>
+                          )}
+                        </div>
+
                         <h3 className="text-sm font-bold text-gray-900 leading-snug line-clamp-1 group-hover:text-[#1f5400] transition-colors">
                           {product.name}
                         </h3>
-                        {product.farm_location && (
-                          <p className="text-[11px] text-gray-500 mt-0.5 truncate">
-                            {product.farm_location}
-                          </p>
-                        )}
 
-                        <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
+                        {/* Seller + Origin */}
+                        <div className="mt-1 flex items-center gap-1 text-[11px] text-gray-500 truncate">
+                          <span className="material-symbols-outlined text-[13px] text-gray-400 shrink-0">
+                            storefront
+                          </span>
+                          <span className="truncate font-medium text-gray-700">
+                            {product.farmer_name || 'Partner Farm'}
+                          </span>
+                          {product.farm_location && (
+                            <>
+                              <span>·</span>
+                              <span className="truncate">{product.farm_location}</span>
+                            </>
+                          )}
+                        </div>
+
+                        {/* Fulfillment & MOQ Chips */}
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {product.pickup_available !== false && (
+                            <span className="text-[10px] font-semibold text-gray-600 bg-gray-50 border border-gray-200 px-1.5 py-0.5">
+                              Pickup
+                            </span>
+                          )}
+                          {product.farmer_delivery_available && (
+                            <span className="text-[10px] font-semibold text-gray-600 bg-gray-50 border border-gray-200 px-1.5 py-0.5">
+                              Farmer Direct
+                            </span>
+                          )}
+                          {Number(product.min_order_quantity || 1) > 1 && (
+                            <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5">
+                              Min {product.min_order_quantity} {product.unit || 'kg'}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Price + Savings + Stock */}
+                        <div className="mt-auto pt-3 border-t border-gray-100 flex items-end justify-between gap-2">
                           <div>
-                            <span className="text-sm font-bold text-[#1f5400] tabular-nums">
-                              ETB {Number(product.price).toFixed(2)}
-                            </span>
-                            <span className="text-[11px] text-gray-400">
-                              /{product.unit || 'kg'}
-                            </span>
+                            <div className="flex items-baseline gap-1.5 flex-wrap">
+                              <span className="text-base font-extrabold text-[#1f5400] tabular-nums">
+                                ETB {effPrice.toFixed(2)}
+                              </span>
+                              <span className="text-[11px] text-gray-400">
+                                /{product.unit || 'kg'}
+                              </span>
+                            </div>
+                            {discountPct > 0 && (
+                              <div className="flex items-center gap-1.5 text-[10px]">
+                                <span className="text-gray-400 line-through tabular-nums">
+                                  ETB {Number(product.price).toFixed(2)}
+                                </span>
+                                <span className="font-bold text-rose-700">
+                                  (Save ETB {savings.toFixed(0)})
+                                </span>
+                              </div>
+                            )}
                           </div>
 
                           <span
-                            className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                            className={`inline-flex items-center gap-1 text-[11px] font-semibold shrink-0 ${
                               isOut
                                 ? 'text-rose-700'
                                 : isLow
