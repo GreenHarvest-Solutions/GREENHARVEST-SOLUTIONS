@@ -246,7 +246,7 @@ export default function ProductDetailPage() {
                             type="button"
                             onClick={() => router.back()}
                             aria-label="Go back"
-                            className="flex h-9 w-9 items-center justify-center border border-[#D1D5DB] bg-white text-[#4B5563] transition-colors hover:border-[#286c00] hover:text-[#286c00]"
+                            className="flex h-9 w-9 items-center justify-center text-[#4B5563] transition-colors hover:text-[#286c00]"
                         >
                             <span className="material-symbols-outlined text-[20px]">arrow_back</span>
                         </button>
@@ -259,17 +259,17 @@ export default function ProductDetailPage() {
                     <div className="hidden flex-1 justify-end px-4 md:flex">
                         <Link
                             href="/buyer/dashboard"
-                            className="inline-flex items-center gap-1.5 border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-bold text-[#4B5563] transition-colors hover:border-[#286c00] hover:text-[#286c00]"
+                            className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-bold text-[#4B5563] transition-colors hover:text-[#286c00]"
                         >
                             <span className="material-symbols-outlined text-[16px]">storefront</span>
                             <span>Marketplace</span>
                         </Link>
                     </div>
 
-                    <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+                    <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-4">
                         <Link
                             href="/buyer/profile"
-                            className="flex h-10 items-center gap-2 border border-transparent px-2 text-xs font-semibold text-[#4B5563] transition-colors hover:text-[#286c00]"
+                            className="flex h-10 items-center gap-2 px-1 text-xs font-semibold text-[#4B5563] transition-colors hover:text-[#286c00]"
                         >
                             <span className="material-symbols-outlined text-[21px]">person</span>
                             <span className="hidden sm:inline">Account</span>
@@ -278,12 +278,12 @@ export default function ProductDetailPage() {
                             type="button"
                             onClick={openCart}
                             aria-label="Open cart"
-                            className="relative flex h-10 items-center gap-2 border border-[#D1D5DB] bg-white px-3 text-xs font-semibold text-[#4B5563] transition-colors hover:border-[#286c00] hover:text-[#286c00]"
+                            className="relative flex h-10 items-center gap-1.5 px-1 text-xs font-semibold text-[#4B5563] transition-colors hover:text-[#286c00]"
                         >
                             <span className="material-symbols-outlined text-[20px]">shopping_cart</span>
                             <span className="hidden sm:inline">Cart</span>
                             {cart.length > 0 && (
-                                <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center border border-white bg-[#286c00] px-1 text-[10px] font-bold leading-none text-white tabular-nums">
+                                <span className="absolute -right-2 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#286c00] px-1 text-[10px] font-bold leading-none text-white tabular-nums">
                                     {cart.length}
                                 </span>
                             )}
@@ -491,16 +491,16 @@ export default function ProductDetailPage() {
                                     <div className="mt-3 flex flex-wrap items-center gap-1.5">
                                         <span className="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] mr-1">Delivery:</span>
                                         {(product as any).pickup_available !== false && (
-                                            <span className="border border-[#D1D5DB] bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-[#111827]">
+                                            <span className="bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-[#111827]">
                                                 Farm Gate Pickup
                                             </span>
                                         )}
                                         {(product as any).farmer_delivery_available && (
-                                            <span className="border border-[#D1D5DB] bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-[#111827]">
+                                            <span className="bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-[#111827]">
                                                 Farmer Direct
                                             </span>
                                         )}
-                                        <span className="border border-[#D1D5DB] bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-[#111827]">
+                                        <span className="bg-gray-100 px-2 py-0.5 text-[10px] font-semibold text-[#111827]">
                                             GreenHarvest Courier
                                         </span>
                                     </div>
@@ -536,7 +536,7 @@ export default function ProductDetailPage() {
 
                         <div className="p-5">
                             {/* Freshness Commitment */}
-                            <div className="border border-[#E5E7EB] p-4">
+                            <div className="pt-1">
                                 <p className="flex items-center gap-2 text-xs font-bold text-[#286c00]">
                                     <span className="material-symbols-outlined text-[18px]">verified_user</span>
                                     Freshness Commitment

@@ -685,14 +685,14 @@ export default function BuyerDashboard() {
       {/* ════════════════ MAIN MARKETPLACE WORKBENCH ════════════════ */}
       <main className="flex-1 w-full pl-3 pr-4 md:pl-4 md:pr-8 py-6 flex flex-col gap-5">
         {/* ADVANCED SEARCH BAR WORKBENCH */}
-        <div className="bg-white border border-gray-300 p-4 space-y-3">
+        <div className="border-b border-gray-200 pb-4 space-y-3">
           <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5">
             {/* Search Scope Selector */}
             <select
               value={searchScope}
               onChange={(e) => setSearchScope(e.target.value as SearchScope)}
               aria-label="Search scope"
-              className="h-11 bg-gray-50 border border-gray-300 px-3 text-xs font-bold text-gray-800 focus:outline-none focus:border-[#1f5400] shrink-0"
+              className="h-11 bg-gray-100 px-3 text-xs font-bold text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#1f5400] shrink-0"
             >
               <option value="all">Search: All Fields</option>
               <option value="name">Produce &amp; Category</option>
@@ -701,7 +701,7 @@ export default function BuyerDashboard() {
             </select>
 
             {/* Main Search Input */}
-            <div className="flex-1 relative flex items-center border border-gray-300 focus-within:border-[#1f5400] bg-white h-11 px-3.5 gap-2.5 transition-colors">
+            <div className="flex-1 relative flex items-center bg-gray-100 focus-within:bg-white focus-within:ring-1 focus-within:ring-[#1f5400] h-11 px-3.5 gap-2.5 transition-colors">
               <span className="material-symbols-outlined text-gray-400 text-[20px] shrink-0">
                 search
               </span>
@@ -735,10 +735,10 @@ export default function BuyerDashboard() {
               type="button"
               onClick={() => setShowAdvancedPanel((v) => !v)}
               aria-expanded={showAdvancedPanel}
-              className={`h-11 px-4 border text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 ${
+              className={`h-11 px-4 text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 ${
                 showAdvancedPanel
-                  ? 'bg-[#1f5400] text-white border-[#1f5400]'
-                  : 'bg-white hover:bg-gray-50 text-gray-800 border-gray-300'
+                  ? 'bg-[#1f5400] text-white'
+                  : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
               }`}
             >
               <span className="material-symbols-outlined text-[18px]">manage_search</span>
@@ -757,10 +757,10 @@ export default function BuyerDashboard() {
             <button
               type="button"
               onClick={() => setDiscountedOnly((v) => !v)}
-              className={`px-2.5 py-1 text-xs font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
                 discountedOnly
-                  ? 'bg-rose-600 text-white border-rose-600'
-                  : 'bg-white hover:bg-rose-50 text-rose-700 border-rose-200'
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-rose-50 hover:bg-rose-100 text-rose-700'
               }`}
             >
               <span className="material-symbols-outlined text-[14px]">local_offer</span>
@@ -769,10 +769,10 @@ export default function BuyerDashboard() {
             <button
               type="button"
               onClick={() => setOrganicOnly((v) => !v)}
-              className={`px-2.5 py-1 text-xs font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
                 organicOnly
-                  ? 'bg-[#1f5400] text-white border-[#1f5400]'
-                  : 'bg-white hover:bg-emerald-50 text-emerald-800 border-emerald-200'
+                  ? 'bg-[#1f5400] text-white'
+                  : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800'
               }`}
             >
               <span className="material-symbols-outlined text-[14px]">eco</span>
@@ -781,10 +781,10 @@ export default function BuyerDashboard() {
             <button
               type="button"
               onClick={() => setPickupOnly((v) => !v)}
-              className={`px-2.5 py-1 text-xs font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
                 pickupOnly
-                  ? 'bg-[#1f5400] text-white border-[#1f5400]'
-                  : 'bg-white hover:bg-gray-50 text-gray-700 border-gray-300'
+                  ? 'bg-[#1f5400] text-white'
+                  : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
               }`}
             >
               <span className="material-symbols-outlined text-[14px]">storefront</span>
@@ -793,10 +793,10 @@ export default function BuyerDashboard() {
             <button
               type="button"
               onClick={() => setFarmerDeliveryOnly((v) => !v)}
-              className={`px-2.5 py-1 text-xs font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
                 farmerDeliveryOnly
-                  ? 'bg-[#1f5400] text-white border-[#1f5400]'
-                  : 'bg-white hover:bg-gray-50 text-gray-700 border-gray-300'
+                  ? 'bg-[#1f5400] text-white'
+                  : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
               }`}
             >
               <span className="material-symbols-outlined text-[14px]">local_shipping</span>
@@ -805,10 +805,10 @@ export default function BuyerDashboard() {
             <button
               type="button"
               onClick={() => setInStockOnly((v) => !v)}
-              className={`px-2.5 py-1 text-xs font-bold border inline-flex items-center gap-1 transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
                 inStockOnly
-                  ? 'bg-[#1f5400] text-white border-[#1f5400]'
-                  : 'bg-white hover:bg-gray-50 text-gray-700 border-gray-300'
+                  ? 'bg-[#1f5400] text-white'
+                  : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
               }`}
             >
               <span className="material-symbols-outlined text-[14px]">check_circle</span>
@@ -919,7 +919,7 @@ export default function BuyerDashboard() {
               <button
                 type="button"
                 onClick={() => setShowSidebarFilters(true)}
-                className="hidden lg:inline-flex h-9 px-3 border border-gray-300 bg-white hover:bg-gray-50 text-xs font-bold text-gray-800 items-center gap-1.5 cursor-pointer"
+                className="hidden lg:inline-flex h-9 px-3 bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800 items-center gap-1.5 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[16px] text-[#1f5400]">tune</span>
                 <span>Show Filters</span>
@@ -928,7 +928,7 @@ export default function BuyerDashboard() {
             <button
               type="button"
               onClick={() => setShowMobileFilters((v) => !v)}
-              className="lg:hidden h-9 px-3 border border-gray-300 bg-white hover:bg-gray-50 text-xs font-bold text-gray-800 flex items-center gap-1.5 cursor-pointer"
+              className="lg:hidden h-9 px-3 bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800 flex items-center gap-1.5 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">tune</span>
               <span>Filters</span>
@@ -941,7 +941,7 @@ export default function BuyerDashboard() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="h-9 bg-white border border-gray-300 px-2.5 text-xs font-semibold text-gray-800 focus:outline-none focus:border-[#1f5400]"
+                className="h-9 bg-gray-100 px-2.5 text-xs font-semibold text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#1f5400]"
               >
                 <option value="newest">Newest Harvest</option>
                 <option value="discount_desc">Biggest Discount</option>
@@ -951,14 +951,14 @@ export default function BuyerDashboard() {
               </select>
             </div>
 
-            <div className="flex border border-gray-300 bg-white">
+            <div className="flex bg-gray-100">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
                 className={`h-9 w-9 flex items-center justify-center transition-colors cursor-pointer ${
                   viewMode === 'grid'
                     ? 'bg-[#1f5400] text-white'
-                    : 'text-gray-500 hover:bg-gray-50'
+                    : 'text-gray-500 hover:bg-gray-200'
                 }`}
                 aria-label="Grid view"
               >
@@ -967,10 +967,10 @@ export default function BuyerDashboard() {
               <button
                 type="button"
                 onClick={() => setViewMode('list')}
-                className={`h-9 w-9 flex items-center justify-center border-l border-gray-300 transition-colors cursor-pointer ${
+                className={`h-9 w-9 flex items-center justify-center transition-colors cursor-pointer ${
                   viewMode === 'list'
                     ? 'bg-[#1f5400] text-white'
-                    : 'text-gray-500 hover:bg-gray-50'
+                    : 'text-gray-500 hover:bg-gray-200'
                 }`}
                 aria-label="List view"
               >
@@ -1295,19 +1295,19 @@ export default function BuyerDashboard() {
                         </div>
 
                         {/* Fulfillment & MOQ Chips */}
-                        <div className="mt-2 flex flex-wrap gap-1">
+                        <div className="mt-2 flex flex-wrap gap-1.5">
                           {product.pickup_available !== false && (
-                            <span className="text-[10px] font-semibold text-gray-600 bg-gray-50 border border-gray-200 px-1.5 py-0.5">
+                            <span className="text-[10px] font-semibold text-gray-600 bg-gray-100 px-1.5 py-0.5">
                               Pickup
                             </span>
                           )}
                           {product.farmer_delivery_available && (
-                            <span className="text-[10px] font-semibold text-gray-600 bg-gray-50 border border-gray-200 px-1.5 py-0.5">
+                            <span className="text-[10px] font-semibold text-gray-600 bg-gray-100 px-1.5 py-0.5">
                               Farmer Direct
                             </span>
                           )}
                           {Number(product.min_order_quantity || 1) > 1 && (
-                            <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5">
+                            <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 px-1.5 py-0.5">
                               Min {product.min_order_quantity} {product.unit || 'kg'}
                             </span>
                           )}
@@ -1358,10 +1358,10 @@ export default function BuyerDashboard() {
                           type="button"
                           disabled={isOut}
                           onClick={(e) => handleQuickAdd(e, product.id)}
-                          className={`mt-3 w-full h-9 text-xs font-bold border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                          className={`mt-3 w-full h-9 text-xs font-bold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                             isAdded
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                              : 'bg-white hover:bg-[#1f5400] text-gray-900 hover:text-white border-gray-300 hover:border-[#1f5400]'
+                              ? 'bg-emerald-50 text-emerald-800'
+                              : 'bg-gray-100 hover:bg-[#1f5400] text-gray-900 hover:text-white'
                           }`}
                         >
                           {isOut ? 'Out of Stock' : isAdded ? 'Added to Cart ✓' : 'Add to Cart'}
