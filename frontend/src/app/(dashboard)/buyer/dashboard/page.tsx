@@ -24,7 +24,16 @@ export default function BuyerDashboard() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [showSidebarFilters, setShowSidebarFilters] = useState(true);
   const [showAdvancedPanel, setShowAdvancedPanel] = useState(false);
+  const [openSections, setOpenSections] = useState<Record<'category' | 'price' | 'deals' | 'fulfillment', boolean>>({
+    category: true,
+    price: true,
+    deals: true,
+    fulfillment: true,
+  });
+  const toggleSection = (key: 'category' | 'price' | 'deals' | 'fulfillment') =>
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   const [loading, setLoading] = useState(true);
   const [addedId, setAddedId] = useState<number | null>(null);
   const router = useRouter();
@@ -259,21 +268,41 @@ export default function BuyerDashboard() {
           <span className="material-symbols-outlined text-[18px] text-[#1f5400]">tune</span>
           <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">Filters</h4>
         </div>
-        {hasActiveFilters && (
+        <div className="flex items-center gap-2">
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="text-xs font-semibold text-[#1f5400] hover:underline cursor-pointer"
+            >
+              Reset All
+            </button>
+          )}
           <button
             type="button"
-            onClick={resetFilters}
-            className="text-xs font-semibold text-[#1f5400] hover:underline cursor-pointer"
+            onClick={() => setShowSidebarFilters(false)}
+            className="hidden lg:inline-flex p-1 text-gray-400 hover:text-gray-800 hover:bg-gray-100 transition-colors cursor-pointer"
+            title="Collapse Filters"
+            aria-label="Collapse Filters"
           >
-            Reset All
+            <span className="material-symbols-outlined text-[18px]">chevron_left</span>
           </button>
-        )}
+        </div>
       </div>
 
       {/* Category Filter */}
       <div className="p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h5 className="font-bold text-gray-800 text-xs uppercase tracking-wider">Category</h5>
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => toggleSection('category')}
+            className="flex items-center gap-1.5 font-bold text-gray-800 text-xs uppercase tracking-wider cursor-pointer"
+          >
+            <span>Category</span>
+            <span className="material-symbols-outlined text-[16px] text-gray-400">
+              {openSections.category ? 'expand_less' : 'expand_more'}
+            </span>
+          </button>
           {selectedCategory && (
             <button
               type="button"
@@ -284,7 +313,8 @@ export default function BuyerDashboard() {
             </button>
           )}
         </div>
-        <div className="space-y-2 max-h-56 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+        {openSections.category && (
+        <div className="mt-3 space-y-2 max-h-56 overflow-y-auto pr-1 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           <label className="flex items-center justify-between cursor-pointer py-1">
             <div className="flex items-center gap-2.5">
               <input
@@ -334,16 +364,29 @@ export default function BuyerDashboard() {
             );
           })}
         </div>
+        )}
       </div>
 
       {/* Price Range Filter */}
       <div className="p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h5 className="font-bold text-gray-800 text-xs uppercase tracking-wider">Price Range</h5>
+        <button
+          type="button"
+          onClick={() => toggleSection('price')}
+          className="w-full flex items-center justify-between cursor-pointer"
+        >
+          <span className="flex items-center gap-1.5 font-bold text-gray-800 text-xs uppercase tracking-wider">
+            <span>Price Range</span>
+            <span className="material-symbols-outlined text-[16px] text-gray-400">
+              {openSections.price ? 'expand_less' : 'expand_more'}
+            </span>
+          </span>
           <span className="text-xs font-bold text-[#1f5400] tabular-nums">
             ≤ ETB {effectivePriceLimit.toLocaleString()}
           </span>
-        </div>
+        </button>
+
+        {openSections.price && (
+        <div className="mt-3">
 
         <input
           type="range"
@@ -378,13 +421,24 @@ export default function BuyerDashboard() {
             </p>
           </div>
         </div>
+        </div>
+        )}
       </div>
 
       {/* Deals & Quality */}
-      <div className="p-4 space-y-2.5">
-        <h5 className="font-bold text-gray-800 text-xs uppercase tracking-wider mb-2">
-          Deals &amp; Quality
-        </h5>
+      <div className="p-4">
+        <button
+          type="button"
+          onClick={() => toggleSection('deals')}
+          className="w-full flex items-center justify-between font-bold text-gray-800 text-xs uppercase tracking-wider cursor-pointer"
+        >
+          <span>Deals &amp; Quality</span>
+          <span className="material-symbols-outlined text-[16px] text-gray-400">
+            {openSections.deals ? 'expand_less' : 'expand_more'}
+          </span>
+        </button>
+        {openSections.deals && (
+        <div className="mt-3 space-y-2.5">
         <label className="flex items-center justify-between cursor-pointer py-0.5">
           <span className="flex items-center gap-2.5">
             <input
@@ -419,13 +473,24 @@ export default function BuyerDashboard() {
           />
           <span className="text-xs font-medium text-gray-700">In Stock Only</span>
         </label>
+        </div>
+        )}
       </div>
 
       {/* Delivery Capabilities */}
-      <div className="p-4 space-y-2.5">
-        <h5 className="font-bold text-gray-800 text-xs uppercase tracking-wider mb-2">
-          Fulfillment
-        </h5>
+      <div className="p-4">
+        <button
+          type="button"
+          onClick={() => toggleSection('fulfillment')}
+          className="w-full flex items-center justify-between font-bold text-gray-800 text-xs uppercase tracking-wider cursor-pointer"
+        >
+          <span>Fulfillment</span>
+          <span className="material-symbols-outlined text-[16px] text-gray-400">
+            {openSections.fulfillment ? 'expand_less' : 'expand_more'}
+          </span>
+        </button>
+        {openSections.fulfillment && (
+        <div className="mt-3 space-y-2.5">
         <label className="flex items-center gap-2.5 cursor-pointer py-0.5">
           <input
             type="checkbox"
@@ -444,6 +509,8 @@ export default function BuyerDashboard() {
           />
           <span className="text-xs font-medium text-gray-700">Farmer Direct Delivery</span>
         </label>
+        </div>
+        )}
       </div>
     </div>
   );
@@ -668,6 +735,7 @@ export default function BuyerDashboard() {
             <button
               type="button"
               onClick={() => setShowAdvancedPanel((v) => !v)}
+              aria-expanded={showAdvancedPanel}
               className={`h-11 px-4 border text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 ${
                 showAdvancedPanel
                   ? 'bg-[#1f5400] text-white border-[#1f5400]'
@@ -676,6 +744,9 @@ export default function BuyerDashboard() {
             >
               <span className="material-symbols-outlined text-[18px]">manage_search</span>
               <span>Advanced</span>
+              <span className="material-symbols-outlined text-[16px]">
+                {showAdvancedPanel ? 'expand_less' : 'expand_more'}
+              </span>
             </button>
           </div>
 
@@ -845,6 +916,16 @@ export default function BuyerDashboard() {
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
+            {!showSidebarFilters && (
+              <button
+                type="button"
+                onClick={() => setShowSidebarFilters(true)}
+                className="hidden lg:inline-flex h-9 px-3 border border-gray-300 bg-white hover:bg-gray-50 text-xs font-bold text-gray-800 items-center gap-1.5 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px] text-[#1f5400]">tune</span>
+                <span>Show Filters</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setShowMobileFilters((v) => !v)}
@@ -957,9 +1038,11 @@ export default function BuyerDashboard() {
 
         <div className="flex gap-6 items-start">
           {/* Left Filters Sidebar */}
-          <aside className="w-64 shrink-0 hidden lg:block sticky top-20">
-            {filterSidebarContent}
-          </aside>
+          {showSidebarFilters && (
+            <aside className="w-64 shrink-0 hidden lg:block sticky top-20">
+              {filterSidebarContent}
+            </aside>
+          )}
 
           {/* Product Grid / List Area */}
           <section className="flex-1 min-w-0" id="products-section">
