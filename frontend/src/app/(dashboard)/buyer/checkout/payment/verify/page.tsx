@@ -13,23 +13,42 @@ function VerifyPaymentContent() {
     
     useEffect(() => {
         const verify = async () => {
-            const tx_ref = searchParams?.get('tx_ref');
-            const order_id = searchParams?.get('order_id');
-            
-            if (!tx_ref || !order_id) {
+            let pendingStored: { order_id?: string; tx_ref?: string; provider?: string } | null = null;
+            try {
+                const raw = sessionStorage.getItem('gh_pending_payment');
+                if (raw) pendingStored = JSON.parse(raw);
+            } catch {
+                // ignore storage errors
+            }
+
+            const tx_ref =
+                searchParams?.get('tx_ref') ||
+                searchParams?.get('trx_ref') ||
+                searchParams?.get('reference') ||
+                pendingStored?.tx_ref ||
+                '';
+            const order_id = searchParams?.get('order_id') || pendingStored?.order_id || '';
+            const provider = searchParams?.get('provider') || pendingStored?.provider || 'chapa';
+
+            if (!tx_ref && !order_id) {
                 setStatus('failed');
                 setErrorMessage('Missing transaction reference or order ID.');
                 return;
             }
-            
+
             try {
-                const provider = searchParams?.get('provider') || 'chapa';
-                const res = await api.verifyPayment({ order_id, tx_ref, reference: tx_ref, provider });
-                if (res.status === 'success' || res.payment_status === 'paid') {
+                const res: any = await api.verifyPayment({ order_id, tx_ref, reference: tx_ref, provider });
+                const resolvedOrderId = res?.order_id || order_id;
+                if (res.status === 'success' || res.payment_status === 'paid' || res.success) {
+                    try {
+                        sessionStorage.removeItem('gh_pending_payment');
+                    } catch {
+                        // ignore
+                    }
                     setStatus('success');
                     setTimeout(() => {
-                        router.push(`/buyer/orders/${order_id}/track`);
-                    }, 2000);
+                        router.push(resolvedOrderId ? `/buyer/orders/${resolvedOrderId}/track` : '/buyer/orders');
+                    }, 1800);
                 } else {
                     setStatus('failed');
                     setErrorMessage(res.message || 'Payment is pending verification with provider.');

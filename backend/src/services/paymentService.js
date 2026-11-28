@@ -110,15 +110,17 @@ const initiatePayment = async ({ user_id, order_id, payment_method = "chapa", re
 /**
  * Process incoming server-side webhook from a payment provider with HMAC cryptographic verification
  */
-const processWebhook = async ({ provider, headers, body, rawBody }) => {
+const processWebhook = async ({ provider, headers = {}, body = {}, rawBody = null, skipSignatureCheck = false }) => {
   const adapter = getAdapter(provider);
 
-  // 1. Verify HMAC Signature
-  const isValidSignature = adapter.verifyWebhookSignature({
-    headers,
-    body,
-    rawBody,
-  });
+  // 1. Verify HMAC Signature (skipped only for internal server-to-server verifyTransaction calls)
+  const isValidSignature = skipSignatureCheck
+    ? true
+    : adapter.verifyWebhookSignature({
+        headers,
+        body,
+        rawBody,
+      });
 
   if (!isValidSignature) {
     logger.warn("Invalid webhook signature rejected", { provider, headers });
@@ -293,13 +295,24 @@ const processWebhook = async ({ provider, headers, body, rawBody }) => {
  * Enforces server-side provider query rather than trusting client parameters
  */
 const verifyPayment = async ({ user_id, order_id, provider = "chapa", reference }) => {
-  const parsedOrderId = Number(order_id);
-  if (!isPositiveInteger(parsedOrderId)) {
-    throw createServiceError("Valid order_id is required", 400);
-  }
-
   const client = await pool.connect();
+  let clientReleased = false;
   try {
+    let parsedOrderId = Number(order_id);
+    if (!isPositiveInteger(parsedOrderId) && reference) {
+      const pLookup = await client.query(
+        `SELECT order_id FROM payments WHERE transaction_id = $1 OR reference_number = $1 ORDER BY id DESC LIMIT 1`,
+        [String(reference)]
+      );
+      if (pLookup.rows.length > 0) {
+        parsedOrderId = Number(pLookup.rows[0].order_id);
+      }
+    }
+
+    if (!isPositiveInteger(parsedOrderId)) {
+      throw createServiceError("Valid order_id or transaction reference is required", 400);
+    }
+
     const order = await paymentModel.findOrderByIdForUpdate(client, parsedOrderId);
     if (!order) {
       throw createServiceError("Order not found", 404);
@@ -320,22 +333,25 @@ const verifyPayment = async ({ user_id, order_id, provider = "chapa", reference 
 
     // Query provider directly via adapter to verify transaction
     const adapter = getAdapter(provider);
+    const txRef = reference || `tx-${provider}-${order.id}`;
     const isVerifiedByProvider = await adapter.verifyTransaction({
-      reference: reference || `tx-${provider}-${order.id}`,
+      reference: txRef,
     });
 
     if (isVerifiedByProvider) {
       // Settle payment server-to-server
       client.release();
+      clientReleased = true;
       return processWebhook({
         provider: adapter.name,
-        headers: { "idempotency-key": `verify-${parsedOrderId}-${reference}` },
+        headers: { "idempotency-key": `verify-${parsedOrderId}-${txRef}` },
         body: {
           order_id: parsedOrderId,
-          reference: reference || `tx-${provider}-${order.id}`,
+          reference: txRef,
           status: "success",
         },
         rawBody: null,
+        skipSignatureCheck: true,
       });
     }
 
@@ -346,7 +362,9 @@ const verifyPayment = async ({ user_id, order_id, provider = "chapa", reference 
       message: "Payment is pending verification with provider",
     };
   } finally {
-    client.release();
+    if (!clientReleased) {
+      client.release();
+    }
   }
 };
 

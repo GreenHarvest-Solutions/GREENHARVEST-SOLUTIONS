@@ -221,8 +221,20 @@ export default function CheckoutPage() {
 
       if (paymentMethod === 'chapa') {
         const returnUrl = `${window.location.origin}/buyer/checkout/payment/verify`;
-        const chapaRes = await api.initializeChapaPayment(orderId.toString(), returnUrl);
+        const chapaRes: any = await api.initializeChapaPayment(orderId.toString(), returnUrl);
         if (chapaRes.checkout_url) {
+          try {
+            sessionStorage.setItem(
+              'gh_pending_payment',
+              JSON.stringify({
+                order_id: String(orderId),
+                tx_ref: chapaRes.tx_ref || chapaRes.transaction_id || '',
+                provider: 'chapa',
+              })
+            );
+          } catch {
+            // ignore storage errors
+          }
           window.location.href = chapaRes.checkout_url;
         } else {
           throw new Error('Failed to get checkout URL from Chapa');
